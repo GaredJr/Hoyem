@@ -74,7 +74,7 @@
         <div class="hero-editorial">
           <div class="hero-meta-row">
             <span class="hero-eyebrow">18 år · Oslo · søker lærlingplass som utvikler</span>
-            <span class="hero-coords" aria-hidden="true">59.91°N · 10.75°E</span>
+            <span class="hero-coords" aria-hidden="true">OSLO · <time id="oslo-clock">59.91°N</time></span>
           </div>
 
           <div class="hero-title-stage" id="hero-title-stage">
@@ -519,8 +519,9 @@
       </svg>
     </div>
 
-    <!-- 03 / OM MEG — LYS REDAKSJONELL FLATE (#f3f2ee) FOR KONTRAST & PUSTEROM -->
+    <!-- 03 / OM MEG — LYS REDAKSJONELL FLATE (#f3f2ee) MED LEVENDE MAGNETISK PAPIRFELT -->
     <section id="om-meg" class="about" aria-labelledby="about-heading">
+      <canvas id="about-ambient" class="about-ambient" aria-hidden="true"></canvas>
       <div class="about-grid">
         <div class="about-left">
           <span class="section-index">03 / BAKGRUNN</span>
@@ -529,7 +530,7 @@
             <span class="r-mask"><span class="r-word"><em>meg</em></span></span>
           </h2>
 
-          <div class="rema-note">
+          <div class="rema-note" id="rema-note">
             <span class="rema-kicker">Erfaring · Rema 1000</span>
             <strong class="rema-num">4+ år i butikk</strong>
             <p>Jobben ledet meg til å bygge Managetic.</p>
@@ -537,10 +538,10 @@
         </div>
 
         <div class="about-right">
-          <p class="about-statement">
+          <p class="about-statement" data-word-scrub>
             Jeg er 18 år, bor i Oslo og har programmert i omtrent ti år. Det begynte med et ungdoms Python-kurs da jeg var ni. Siden har det blitt mods, spill, apper, en liten maskinvareenhet og et programmeringsspråk.
           </p>
-          <p class="about-statement about-statement-muted">
+          <p class="about-statement about-statement-muted" data-word-scrub>
             Jeg har jobbet i Rema 1000 i mer enn fire år, og det var der jeg begynte å lage programvare for vakter. Nå leter jeg etter en lærlingplass som utvikler.
           </p>
 
@@ -844,12 +845,6 @@
           GitHub ↗<span class="sr-only"> (åpner i ny fane)</span>
         </a>
         <a href="#top">Tilbake til toppen ↑</a>
-      </div>
-
-      <div class="footer-workshop" aria-label="Andre sider på domenet">
-        <a href="subdomains/wiki-omni/">Omni Wiki</a>
-        <a href="framework/">Framework</a>
-        <a href="flashcards/">Flashcards</a>
       </div>
 
       <span class="footer-date">Sist oppdatert: desember 2026</span>

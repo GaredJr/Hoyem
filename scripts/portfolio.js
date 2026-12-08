@@ -850,9 +850,59 @@
         });
       });
 
-      // Scrubbed timeline beam in light #om-meg
+      // Scrubbed word-by-word reading reveal in light #om-meg
+      const wordScrubBlocks = document.querySelectorAll("[data-word-scrub]");
+      const allScrubWords = [];
+      wordScrubBlocks.forEach((p) => {
+        const text = (p.textContent || "").trim();
+        if (!text) return;
+        const words = text.split(/\s+/);
+        p.replaceChildren();
+        words.forEach((w, idx) => {
+          const span = document.createElement("span");
+          span.className = "scrub-word";
+          span.textContent = w;
+          span.style.opacity = "0.24";
+          p.append(span);
+          if (idx < words.length - 1) p.append(" ");
+          allScrubWords.push(span);
+        });
+      });
+
+      if (allScrubWords.length) {
+        window.gsap.to(allScrubWords, {
+          opacity: 1,
+          stagger: 0.04,
+          ease: "none",
+          scrollTrigger: {
+            trigger: "#om-meg",
+            start: "top 74%",
+            end: "center 38%",
+            scrub: 0.45
+          }
+        });
+      }
+
+      // Entrance slide for Rema 1000 callout card
+      const remaNote = document.getElementById("rema-note");
+      if (remaNote) {
+        window.gsap.fromTo(remaNote, { y: 32, opacity: 0 }, {
+          y: 0,
+          opacity: 1,
+          duration: 0.75,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: remaNote,
+            start: "top 86%",
+            once: true
+          }
+        });
+      }
+
+      // Scrubbed timeline beam + illuminated milestone nodes in light #om-meg
       const tlFill = document.getElementById("timeline-fill");
       const tlStage = document.querySelector(".timeline-stage");
+      const tlItems = Array.from(document.querySelectorAll(".timeline-list li"));
       if (tlFill && tlStage) {
         window.gsap.to(tlFill, {
           scaleY: 1,
@@ -860,8 +910,15 @@
           scrollTrigger: {
             trigger: tlStage,
             start: "top 76%",
-            end: "bottom 58%",
-            scrub: 0.5
+            end: "bottom 56%",
+            scrub: 0.45,
+            onUpdate: (self) => {
+              const p = self.progress;
+              tlItems.forEach((li, idx) => {
+                const thresh = idx / Math.max(1, tlItems.length - 1);
+                li.classList.toggle("is-lit", p >= thresh - 0.06);
+              });
+            }
           }
         });
       }
@@ -1787,6 +1844,219 @@
   });
 
   /* --------------------------------------------------------------------------
+     10b. Living Micro-Details: Om meg Magnetic Paper Field, Oslo Clock & Spotlights
+     -------------------------------------------------------------------------- */
+  // Live Oslo Clock in Hero coordinates
+  const osloClockEl = document.getElementById("oslo-clock");
+  function updateOsloClock() {
+    if (!osloClockEl) return;
+    try {
+      const str = new Intl.DateTimeFormat("nb-NO", {
+        timeZone: "Europe/Oslo",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      }).format(new Date());
+      osloClockEl.textContent = str;
+    } catch {
+      osloClockEl.textContent = "59.91°N";
+    }
+  }
+  updateOsloClock();
+  window.setInterval(updateOsloClock, 1000);
+
+  // Om meg — Living Magnetic Architectural Dot-Grid + Soft Cobalt Watercolour Orbs
+  const aboutSec = document.getElementById("om-meg");
+  const aboutCanvas = document.getElementById("about-ambient");
+  const aboutCtx = aboutCanvas ? aboutCanvas.getContext("2d") : null;
+  let aboutVisible = false;
+  let aboutMX = 0.65;
+  let aboutMY = 0.38;
+  let aboutSmoothMX = 0.65;
+  let aboutSmoothMY = 0.38;
+  let aboutHover = false;
+
+  function resizeAboutCanvas() {
+    if (!aboutCanvas || !aboutSec) return;
+    const r = aboutSec.getBoundingClientRect();
+    const w = Math.max(320, Math.round(r.width));
+    const h = Math.max(320, Math.round(r.height));
+    if (Math.abs(aboutCanvas.width - w) > 4 || Math.abs(aboutCanvas.height - h) > 4) {
+      aboutCanvas.width = w;
+      aboutCanvas.height = h;
+    }
+  }
+
+  function drawAboutAmbient() {
+    if (!aboutCanvas || !aboutCtx) return;
+    const w = aboutCanvas.width;
+    const h = aboutCanvas.height;
+    if (!w || !h) return;
+
+    const targetX = aboutHover ? aboutMX : 0.68 + Math.cos(shaderTime * 0.38) * 0.14;
+    const targetY = aboutHover ? aboutMY : 0.36 + Math.sin(shaderTime * 0.46) * 0.12;
+    aboutSmoothMX += (targetX - aboutSmoothMX) * 0.065;
+    aboutSmoothMY += (targetY - aboutSmoothMY) * 0.065;
+
+    aboutCtx.clearRect(0, 0, w, h);
+
+    // Two whisper-soft drifting cobalt/sky light washes reacting to pointer
+    const mx = aboutSmoothMX * w;
+    const my = aboutSmoothMY * h;
+    const g1 = aboutCtx.createRadialGradient(mx, my, 10, mx, my, Math.max(w, h) * 0.46);
+    g1.addColorStop(0, "rgba(22, 45, 255, 0.11)");
+    g1.addColorStop(0.55, "rgba(56, 172, 255, 0.05)");
+    g1.addColorStop(1, "rgba(243, 242, 238, 0)");
+    aboutCtx.fillStyle = g1;
+    aboutCtx.fillRect(0, 0, w, h);
+
+    const ox = w * (0.24 + Math.sin(shaderTime * 0.3) * 0.08);
+    const oy = h * (0.72 + Math.cos(shaderTime * 0.35) * 0.08);
+    const g2 = aboutCtx.createRadialGradient(ox, oy, 10, ox, oy, Math.max(w, h) * 0.36);
+    g2.addColorStop(0, "rgba(255, 42, 109, 0.055)");
+    g2.addColorStop(1, "rgba(243, 242, 238, 0)");
+    aboutCtx.fillStyle = g2;
+    aboutCtx.fillRect(0, 0, w, h);
+
+    // Subtle architectural dot field that bends gently around the mouse
+    const spacing = w < 640 ? 44 : 52;
+    const radius = w < 640 ? 150 : 230;
+    for (let y = spacing * 0.5; y < h; y += spacing) {
+      for (let x = spacing * 0.5; x < w; x += spacing) {
+        const dx = x - mx;
+        const dy = y - my;
+        const dist = Math.hypot(dx, dy);
+        let px = x;
+        let py = y;
+        let alpha = 0.11;
+        let dotR = 1.25;
+
+        if (dist < radius && dist > 0.1) {
+          const force = Math.pow(1 - dist / radius, 2);
+          px += (dx / dist) * force * 24;
+          py += (dy / dist) * force * 24;
+          alpha = 0.11 + force * 0.42;
+          dotR = 1.25 + force * 1.45;
+          aboutCtx.fillStyle = `rgba(22, 45, 255, ${alpha.toFixed(3)})`;
+        } else {
+          aboutCtx.fillStyle = `rgba(13, 14, 20, ${alpha.toFixed(3)})`;
+        }
+
+        aboutCtx.beginPath();
+        aboutCtx.arc(px, py, dotR, 0, Math.PI * 2);
+        aboutCtx.fill();
+      }
+    }
+  }
+
+  if (aboutSec && aboutCanvas) {
+    resizeAboutCanvas();
+    drawAboutAmbient();
+    window.addEventListener("resize", () => {
+      resizeAboutCanvas();
+      drawAboutAmbient();
+    }, { passive: true });
+
+    aboutSec.addEventListener("pointermove", (e) => {
+      const r = aboutSec.getBoundingClientRect();
+      aboutMX = Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width)));
+      aboutMY = Math.max(0, Math.min(1, (e.clientY - r.top) / Math.max(1, r.height)));
+      aboutHover = true;
+    }, { passive: true });
+
+    aboutSec.addEventListener("pointerleave", () => {
+      aboutHover = false;
+    });
+
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver((entries) => {
+        aboutVisible = Boolean(entries[0] && entries[0].isIntersecting);
+        if (aboutVisible) resizeAboutCanvas();
+      }, { threshold: 0.02 }).observe(aboutSec);
+    }
+  }
+
+  // Tactile micro-tilt on Rema 1000 note + click tick on timeline items
+  const remaCard = document.getElementById("rema-note");
+  if (remaCard && finePointer.matches) {
+    remaCard.addEventListener("pointermove", (e) => {
+      if (motionPaused) return;
+      const r = remaCard.getBoundingClientRect();
+      const nx = (e.clientX - r.left) / Math.max(1, r.width) - 0.5;
+      const ny = (e.clientY - r.top) / Math.max(1, r.height) - 0.5;
+      remaCard.style.transform = `perspective(700px) rotateY(${(nx * 6).toFixed(2)}deg) rotateX(${(-ny * 5).toFixed(2)}deg) translateY(-2px)`;
+    }, { passive: true });
+    remaCard.addEventListener("pointerleave", () => {
+      remaCard.style.transform = "";
+    });
+  }
+
+  document.querySelectorAll(".timeline-list li").forEach((li) => {
+    li.addEventListener("mouseenter", () => {
+      if (finePointer.matches) playSound("tick");
+    });
+  });
+
+  // 41-tick Ruler Dock Wave micro-interaction on hover
+  if (rulerTrackEl && finePointer.matches) {
+    const tickEls = Array.from(rulerTrackEl.querySelectorAll(".ruler-tick"));
+    rulerTrackEl.addEventListener("pointermove", (e) => {
+      if (motionPaused || !tickEls.length) return;
+      const r = rulerTrackEl.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width)));
+      const hoverIdx = ratio * (tickEls.length - 1);
+      tickEls.forEach((tick, i) => {
+        const d = Math.abs(i - hoverIdx);
+        const base = tick.classList.contains("is-major") ? 14 : 7;
+        const boost = d < 4.5 ? Math.cos((d / 4.5) * Math.PI * 0.5) * 8 : 0;
+        tick.style.height = `${(base + boost).toFixed(1)}px`;
+      });
+    }, { passive: true });
+
+    rulerTrackEl.addEventListener("pointerleave", () => {
+      tickEls.forEach((tick) => { tick.style.height = ""; });
+    });
+  }
+
+  // Living Pointer Spotlights across Gallery, Checkpoint & Cobalt Contact
+  const gallerySpotlightEl = document.getElementById("gallery-spotlight");
+  if (galleryEl && gallerySpotlightEl && finePointer.matches) {
+    galleryEl.addEventListener("pointermove", (e) => {
+      if (motionPaused) return;
+      const r = galleryEl.getBoundingClientRect();
+      const x = 44 + ((e.clientX - r.left) / Math.max(1, r.width)) * 34;
+      const y = 32 + ((e.clientY - r.top) / Math.max(1, r.height)) * 34;
+      gallerySpotlightEl.style.setProperty("--gx", `${x.toFixed(1)}%`);
+      gallerySpotlightEl.style.setProperty("--gy", `${y.toFixed(1)}%`);
+    }, { passive: true });
+  }
+
+  const checkpointAuraEl = document.querySelector(".checkpoint-aura");
+  if (checkpointEl && checkpointAuraEl && finePointer.matches) {
+    checkpointEl.addEventListener("pointermove", (e) => {
+      if (motionPaused) return;
+      const r = checkpointEl.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / Math.max(1, r.width)) * 100;
+      const y = ((e.clientY - r.top) / Math.max(1, r.height)) * 100;
+      checkpointAuraEl.style.setProperty("--ax", `${x.toFixed(1)}%`);
+      checkpointAuraEl.style.setProperty("--ay", `${y.toFixed(1)}%`);
+    }, { passive: true });
+  }
+
+  const contactSec = document.getElementById("kontakt");
+  if (contactSec && finePointer.matches) {
+    contactSec.addEventListener("pointermove", (e) => {
+      if (motionPaused) return;
+      const r = contactSec.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / Math.max(1, r.width)) * 100;
+      const y = ((e.clientY - r.top) / Math.max(1, r.height)) * 100;
+      contactSec.style.setProperty("--cx", `${x.toFixed(1)}%`);
+      contactSec.style.setProperty("--cy", `${y.toFixed(1)}%`);
+    }, { passive: true });
+  }
+
+  /* --------------------------------------------------------------------------
      11. Main Unified Animation Loop (pauses offscreen canvases automatically)
      -------------------------------------------------------------------------- */
   let lastTs = performance.now();
@@ -1803,6 +2073,7 @@
       shaderTime += dt;
       stepStickerPhysics();
       if (portalVisible) drawBgShader();
+      if (aboutVisible) drawAboutAmbient();
       if (oledVisible) drawOledScope();
       if (toyVisible) drawToybox();
     }
@@ -1828,7 +2099,9 @@
     if (paused) {
       if (lenis) lenis.stop();
       lockAllStatCounters();
+      document.querySelectorAll(".scrub-word").forEach((w) => { w.style.opacity = "1"; });
       drawBgShader();
+      drawAboutAmbient();
       drawOledScope();
       drawToybox();
     } else if (lenis) {
