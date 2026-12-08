@@ -726,12 +726,14 @@
      -------------------------------------------------------------------------- */
   const mastEl = document.getElementById("mast");
   const mastNavLinks = Array.from(document.querySelectorAll(".mast-nav a"));
+  const statSceneEls = Array.from(document.querySelectorAll(".stat-scene"));
   const surfaceSections = [
     { el: document.getElementById("hero"), surface: "dark", nav: null },
     { el: document.getElementById("prosjekter"), surface: "dark", nav: "prosjekter" },
     { el: document.getElementById("om-meg"), surface: "light", nav: "om-meg" },
     { el: document.querySelector(".checkpoint"), surface: "dark", nav: "bonus" },
-    { el: document.getElementById("bonus"), surface: "dark", nav: "bonus" },
+    ...statSceneEls.map((el) => ({ el, surface: el.dataset.surface || "dark", nav: "bonus" })),
+    { el: document.querySelector(".toybox-section"), surface: "dark", nav: "bonus" },
     { el: document.getElementById("kontakt"), surface: "cobalt", nav: "kontakt" }
   ].filter((s) => s.el);
 
@@ -740,7 +742,8 @@
     let activeSurface = "dark";
     let activeNav = null;
 
-    for (let i = 0; i < surfaceSections.length; i++) {
+    // Traverse in reverse DOM order so sticky stacked scenes on top win automatically
+    for (let i = surfaceSections.length - 1; i >= 0; i--) {
       const { el, surface, nav } = surfaceSections[i];
       const r = el.getBoundingClientRect();
       if (r.top <= probeY && r.bottom > probeY) {
@@ -818,30 +821,113 @@
         });
       }
 
-      // Truth-value rolling counters in Bonusnivå
-      document.querySelectorAll("[data-count-target]").forEach((el) => {
-        const target = parseFloat(el.getAttribute("data-count-target") || "0");
-        const suffix = el.getAttribute("data-count-suffix") || "";
-        const dec = parseInt(el.getAttribute("data-count-decimal") || "0", 10);
-        const state = { v: 0 };
+      // 5 Fullscreen Cinematic Stat Scenes: sticky depth, count-up & per-scene motifs
+      function formatCineCount(val, dec, sep, suffix) {
+        let txt = dec > 0 ? val.toFixed(dec).replace(".", ",") : String(Math.round(val));
+        if (sep && txt.length > 3) {
+          txt = txt.replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+        }
+        return txt + suffix;
+      }
 
+      function animateSceneCounters(sceneEl) {
+        const els = sceneEl.querySelectorAll("[data-cine-count]");
+        els.forEach((el) => {
+          const target = parseFloat(el.getAttribute("data-cine-count") || "0");
+          const dec = parseInt(el.getAttribute("data-cine-dec") || "0", 10);
+          const sep = el.getAttribute("data-cine-sep") || "";
+          const suffix = el.getAttribute("data-cine-suffix") || "";
+          if (motionPaused || reducedQuery.matches) {
+            el.textContent = formatCineCount(target, dec, sep, suffix);
+            return;
+          }
+          const state = { v: 0 };
+          window.gsap.killTweensOf(el);
+          window.gsap.to(state, {
+            v: target,
+            duration: target >= 1000 ? 1.15 : 0.95,
+            ease: "power3.out",
+            onUpdate: () => {
+              el.textContent = formatCineCount(state.v, dec, sep, suffix);
+            }
+          });
+        });
+      }
+
+      statSceneEls.forEach((scene, i) => {
+        // Trigger smooth truth-value count-up whenever the chapter enters
         window.ScrollTrigger.create({
-          trigger: el,
-          start: "top 92%",
-          once: true,
+          trigger: scene,
+          start: "top 68%",
           onEnter: () => {
-            window.gsap.to(state, {
-              v: target,
-              duration: 0.85,
-              ease: "power2.out",
-              onUpdate: () => {
-                const txt = dec > 0 ? state.v.toFixed(dec).replace(".", ",") : String(Math.round(state.v));
-                el.textContent = txt + suffix;
-              }
-            });
+            animateSceneCounters(scene);
+            playSound("tick");
+          },
+          onEnterBack: () => {
+            animateSceneCounters(scene);
           }
         });
+
+        // Subtle upward cinema parallax on the typography as the next full-bleed poster glides over (always 100% crisp contrast)
+        const nextScene = statSceneEls[i + 1] || document.querySelector(".toybox-section");
+        const centerContent = scene.querySelector(".stat-scene-center");
+        if (nextScene && centerContent) {
+          window.gsap.to(centerContent, {
+            y: -40,
+            ease: "none",
+            scrollTrigger: {
+              trigger: nextScene,
+              start: "top 70%",
+              end: "top top",
+              scrub: 0.4
+            }
+          });
+        }
       });
+
+      // Bespoke per-scene background motifs
+      const robloxBlks = document.querySelectorAll(".motif-blocks .blk");
+      if (robloxBlks.length) {
+        window.gsap.to(robloxBlks, {
+          y: -55,
+          rotate: (idx) => (idx % 2 === 0 ? 28 : -30),
+          ease: "none",
+          scrollTrigger: {
+            trigger: ".stat-scene-roblox",
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 0.6
+          }
+        });
+      }
+
+      const voxels = document.querySelector(".motif-voxels");
+      if (voxels) {
+        window.gsap.fromTo(voxels, { y: 40 }, {
+          y: -50,
+          ease: "none",
+          scrollTrigger: {
+            trigger: ".stat-scene-minecraft",
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 0.6
+          }
+        });
+      }
+
+      const ytBar = document.getElementById("yt-scrubber-fill");
+      if (ytBar) {
+        window.gsap.fromTo(ytBar, { scaleX: 0.14 }, {
+          scaleX: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: ".stat-scene-youtube",
+            start: "top 80%",
+            end: "bottom 20%",
+            scrub: 0.4
+          }
+        });
+      }
     });
 
     // Desktop Pinned Horizontal Gallery (Fokus-modus)
@@ -1197,93 +1283,22 @@
   }
 
   /* --------------------------------------------------------------------------
-     9. Bonus Interactive Stats Spotlight + Ledger (grounded strictly in info.md)
+     9. Subtle Pointer Parallax on Checkpoint Seal
      -------------------------------------------------------------------------- */
-  const STATS_DATA = [
-    {
-      index: "01 / 05",
-      cat: "Satisfactory-mods",
-      figure: "2,5M+",
-      unit: "visninger · 6 000+ nedlastinger",
-      note: "Sammenlagt på flere mods jeg har laget. Litt vel mye tid i fabrikkbyggeren.",
-      scale: 1.0
-    },
-    {
-      index: "02 / 05",
-      cat: "Roblox",
-      figure: "20k+",
-      unit: "spillere",
-      note: "Sammenlagt på flere spill gjennom årene.",
-      scale: 0.68
-    },
-    {
-      index: "03 / 05",
-      cat: "Minecraft-modpacks",
-      figure: "16k+",
-      unit: "nedlastinger",
-      note: "Sammenlagt på flere modpacks. Det gikk noen helger med til testing.",
-      scale: 0.62
-    },
-    {
-      index: "04 / 05",
-      cat: "YouTube",
-      figure: "100k+",
-      unit: "visninger · 1K+ abonnenter",
-      note: "Sammenlagt på flere kanaler gjennom årene.",
-      scale: 0.8
-    },
-    {
-      index: "05 / 05",
-      cat: "Første Python-kurs",
-      figure: "9 år",
-      unit: "gammel",
-      note: "Ungdomskurs i Python — her startet det som nå har blitt ti år med koding.",
-      scale: 0.45
-    }
-  ];
-
-  const spotIndex = document.getElementById("spot-index");
-  const spotCat = document.getElementById("spot-category");
-  const spotFig = document.getElementById("spot-figure");
-  const spotUnit = document.getElementById("spot-unit");
-  const spotNote = document.getElementById("spot-note");
-  const spotScaleFill = document.getElementById("spot-scale-fill");
-  const statRows = Array.from(document.querySelectorAll(".stat-row"));
-  let activeStatIdx = 0;
-
-  function selectStat(idx, playClick = false) {
-    const item = STATS_DATA[idx];
-    if (!item) return;
-    if (idx === activeStatIdx && playClick) return;
-    activeStatIdx = idx;
-
-    statRows.forEach((r, i) => {
-      const active = i === idx;
-      r.classList.toggle("is-active", active);
-      r.setAttribute("aria-pressed", active ? "true" : "false");
+  const checkpointEl = document.querySelector(".checkpoint");
+  const checkpointStamp = document.querySelector(".checkpoint-stamp");
+  if (checkpointEl && checkpointStamp && finePointer.matches) {
+    checkpointEl.addEventListener("pointermove", (e) => {
+      if (motionPaused) return;
+      const r = checkpointEl.getBoundingClientRect();
+      const nx = (e.clientX - r.left) / Math.max(1, r.width) - 0.5;
+      const ny = (e.clientY - r.top) / Math.max(1, r.height) - 0.5;
+      checkpointStamp.style.transform = `translate3d(${(nx * 14).toFixed(1)}px, ${(ny * 10).toFixed(1)}px, 0) rotate(${(-2.5 + nx * 4).toFixed(1)}deg)`;
+    }, { passive: true });
+    checkpointEl.addEventListener("pointerleave", () => {
+      checkpointStamp.style.transform = "";
     });
-
-    if (spotIndex) spotIndex.textContent = item.index;
-    if (spotCat) spotCat.textContent = item.cat;
-    if (spotFig) {
-      spotFig.textContent = item.figure;
-      if (!motionPaused && !reducedQuery.matches && spotFig.animate) {
-        spotFig.animate([{ opacity: 0.3, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 220 });
-      }
-    }
-    if (spotUnit) spotUnit.textContent = item.unit;
-    if (spotNote) spotNote.textContent = item.note;
-    if (spotScaleFill) spotScaleFill.style.transform = `scaleX(${item.scale})`;
-    if (playClick) playSound("tick");
   }
-
-  statRows.forEach((row) => {
-    const idx = Number(row.dataset.stat || 0);
-    row.addEventListener("click", () => selectStat(idx, true));
-    row.addEventListener("mouseenter", () => {
-      if (finePointer.matches) selectStat(idx, false);
-    });
-  });
 
   /* --------------------------------------------------------------------------
      10. Procedural Toybox (#bonus-shader — 3 lightweight 2D Canvas modes)

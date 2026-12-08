@@ -577,108 +577,199 @@
       </svg>
     </div>
 
-    <!-- SJEKKPUNKT / ADVARSEL -->
-    <aside class="checkpoint" aria-labelledby="checkpoint-title">
-      <div class="checkpoint-inner">
-        <div class="checkpoint-stamp-col">
-          <span class="checkpoint-code">SJEKKPUNKT · CV → BONUS</span>
-          <h2 id="checkpoint-title" class="checkpoint-stamp">Advarsel</h2>
+    <!-- SJEKKPUNKT / ADVARSEL — ATMOSFÆRISK TERSKEL FØR BONUSNIVÅET -->
+    <aside id="advarsel" class="checkpoint" aria-labelledby="checkpoint-title">
+      <div class="checkpoint-aura" aria-hidden="true"></div>
+      <div class="checkpoint-top-bar">
+        <span>SJEKKPUNKT · CV → BONUSNIVÅ</span>
+        <span>5 FULLSKJERMS-KAPITLER NEDENFOR</span>
+        <span>PER DESEMBER 2026</span>
+      </div>
+
+      <div class="checkpoint-stage">
+        <div class="checkpoint-seal-wrap">
+          <span class="checkpoint-stamp" aria-hidden="true">ADVARSEL</span>
         </div>
 
-        <div class="checkpoint-copy-col">
-          <p class="checkpoint-lead">
-            Du nærmer deg unødvendige, men <em>halvmoro</em> statistikker fra åra. Alt over her er CV. Alt under her er bonusnivå.
-          </p>
-          <p class="checkpoint-sub">
-            Du kan helt fint stoppe her og gå rett til e-posten — men det er faktisk ganske mange mods nedenfor.
-          </p>
-          <div class="checkpoint-actions">
-            <a class="cta-solid" href="#bonus" data-magnetic data-cursor="KJØR PÅ">
-              <span>Greit, vis meg tallene</span>
-              <span aria-hidden="true">↓</span>
-            </a>
-            <a class="cta-link" href="#kontakt" data-cursor="HOPP OVER">
-              <span>Hopp rett til kontakt</span>
-              <span aria-hidden="true">↘</span>
-            </a>
-          </div>
+        <h2 id="checkpoint-title" class="checkpoint-headline">
+          Stopp <em>et øyeblikk.</em>
+        </h2>
+
+        <p class="checkpoint-lead">
+          Du nærmer deg unødvendige, men <em>halvmoro</em> statistikker fra åra. Alt over her er CV. Alt under her er bonusnivå.
+        </p>
+        <p class="checkpoint-sub">
+          Du kan helt fint snu her og hoppe rett til e-posten — men det er faktisk ganske mange mods som venter bak denne streken.
+        </p>
+
+        <div class="checkpoint-teaser" aria-hidden="true">
+          <span>01 · <b>?,?M+</b> FABRIKKBYGGING</span>
+          <span>02 · <b>??K+</b> SPILLERE</span>
+          <span>03 · <b>??K+</b> MODPACKS</span>
+          <span>04 · <b>???K+</b> YOUTUBE</span>
+          <span>05 · <b>? ÅR</b> STARTEN</span>
+        </div>
+
+        <div class="checkpoint-actions">
+          <a class="cta-solid cta-warning" href="#bonus" data-magnetic data-cursor="ÅPNE">
+            <span>Bryt forseglingen — vis tallene</span>
+            <span aria-hidden="true">↓</span>
+          </a>
+          <a class="cta-link" href="#kontakt" data-cursor="HOPP OVER">
+            <span>Nei takk, hopp rett til kontakt</span>
+            <span aria-hidden="true">↘</span>
+          </a>
         </div>
       </div>
 
       <div class="checkpoint-rail" aria-hidden="true">
         <div class="hazard-track" id="hazard-1">
-          <span>HER SLUTTER CV-EN · ALT UNDER ER BONUSNIVÅ · GANSKE MANGE MODS NEDENFOR · </span>
-          <span>HER SLUTTER CV-EN · ALT UNDER ER BONUSNIVÅ · GANSKE MANGE MODS NEDENFOR · </span>
-          <span>HER SLUTTER CV-EN · ALT UNDER ER BONUSNIVÅ · GANSKE MANGE MODS NEDENFOR · </span>
+          <span>HER SLUTTER CV-EN · ALT UNDER ER BONUSNIVÅ · RULL NED PÅ EGET ANSVAR · GANSKE MANGE MODS NEDENFOR · </span>
+          <span>HER SLUTTER CV-EN · ALT UNDER ER BONUSNIVÅ · RULL NED PÅ EGET ANSVAR · GANSKE MANGE MODS NEDENFOR · </span>
         </div>
       </div>
     </aside>
 
-    <!-- 04 / BONUSNIVÅ — RAMMELØST STATISTIKK-ARKIV + INNRAMMET PROSEDYREL LEKEGRIND -->
-    <section id="bonus" class="bonus" aria-labelledby="bonus-heading">
-      <header class="bonus-head">
-        <div>
-          <span class="bonus-kicker">04 / Bonusnivå · Per desember 2026</span>
-          <h2 id="bonus-heading" class="bonus-title">Statistikker <em>fra åra</em></h2>
-        </div>
-        <p class="bonus-intro">Klikk eller pek på en linje for å blåse den opp. Null pyntetall.</p>
-      </header>
+    <!-- 04 / BONUSNIVÅ — 5 CINEMATISKE FULLSKJERMS STATISTIKK-KAPITLER -->
+    <section id="bonus" class="stats-cinema" aria-labelledby="bonus-heading">
+      <h2 id="bonus-heading" class="sr-only">Statistikker fra åra (per desember 2026)</h2>
 
-      <!-- Rammeløs monumental spotlight -->
-      <div class="stat-spotlight" id="stat-spotlight" aria-live="polite">
-        <div class="spotlight-meta">
-          <span id="spot-index" class="spot-index">01 / 05</span>
-          <span id="spot-category" class="spot-cat">Satisfactory-mods</span>
-        </div>
-        <div class="spotlight-main">
-          <strong id="spot-figure" class="spot-figure">2,5M+</strong>
-          <span id="spot-unit" class="spot-unit">visninger · 6 000+ nedlastinger</span>
-        </div>
-        <p id="spot-note" class="spot-note">Sammenlagt på flere mods jeg har laget. Litt vel mye tid i fabrikkbyggeren.</p>
-        <div class="spot-scale" aria-hidden="true">
-          <span id="spot-scale-fill" style="transform: scaleX(1);"></span>
-        </div>
+      <div class="stat-stack">
+
+        <!-- 01 / SATISFACTORY-MODS — INDUSTRIAL AMBER / ORANGE -->
+        <article class="stat-scene stat-scene-satisfactory" data-surface="orange" data-stat-scene="0" aria-labelledby="stat-t-1">
+          <div class="stat-bg-motif motif-conveyor" aria-hidden="true"></div>
+          <div class="stat-scene-top">
+            <span class="stat-chapter-num">01 / 05</span>
+            <span class="stat-date">STATISTIKKER FRA ÅRA · PER DESEMBER 2026</span>
+          </div>
+
+          <div class="stat-scene-center">
+            <h3 id="stat-t-1" class="stat-kicker">Satisfactory-mods</h3>
+            <div class="stat-hero-line">
+              <strong class="stat-giant" data-cine-count="2.5" data-cine-dec="1" data-cine-suffix="M+">2,5M+</strong>
+              <span class="stat-giant-unit">visninger</span>
+            </div>
+            <div class="stat-secondary-metric">
+              <span class="stat-sub-num" data-cine-count="6000" data-cine-sep=" " data-cine-suffix="+">6 000+</span>
+              <span class="stat-sub-label">nedlastinger</span>
+            </div>
+          </div>
+
+          <div class="stat-scene-foot">
+            <p class="stat-caption">Sammenlagt på flere mods jeg har laget. Litt vel mye tid i fabrikkbyggeren.</p>
+            <span class="stat-scroll-cue" aria-hidden="true">Neste statistikk ↓</span>
+          </div>
+        </article>
+
+        <!-- 02 / ROBLOX — ELECTRIC ACID-LIME -->
+        <article class="stat-scene stat-scene-roblox" data-surface="lime" data-stat-scene="1" aria-labelledby="stat-t-2">
+          <div class="stat-bg-motif motif-blocks" aria-hidden="true">
+            <i class="blk blk-1"></i>
+            <i class="blk blk-2"></i>
+            <i class="blk blk-3"></i>
+          </div>
+          <div class="stat-scene-top">
+            <span class="stat-chapter-num">02 / 05</span>
+            <span class="stat-date">STATISTIKKER FRA ÅRA · PER DESEMBER 2026</span>
+          </div>
+
+          <div class="stat-scene-center">
+            <h3 id="stat-t-2" class="stat-kicker">Roblox</h3>
+            <div class="stat-hero-line">
+              <strong class="stat-giant" data-cine-count="20" data-cine-suffix="k+">20k+</strong>
+              <span class="stat-giant-unit">spillere</span>
+            </div>
+          </div>
+
+          <div class="stat-scene-foot">
+            <p class="stat-caption">Sammenlagt på flere spill gjennom årene.</p>
+            <span class="stat-scroll-cue" aria-hidden="true">Neste statistikk ↓</span>
+          </div>
+        </article>
+
+        <!-- 03 / MINECRAFT-MODPACKS — DEEP FOREST EMERALD -->
+        <article class="stat-scene stat-scene-minecraft" data-surface="emerald" data-stat-scene="2" aria-labelledby="stat-t-3">
+          <div class="stat-bg-motif motif-voxels" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <div class="stat-scene-top">
+            <span class="stat-chapter-num">03 / 05</span>
+            <span class="stat-date">STATISTIKKER FRA ÅRA · PER DESEMBER 2026</span>
+          </div>
+
+          <div class="stat-scene-center">
+            <h3 id="stat-t-3" class="stat-kicker">Minecraft-modpacks</h3>
+            <div class="stat-hero-line">
+              <strong class="stat-giant" data-cine-count="16" data-cine-suffix="k+">16k+</strong>
+              <span class="stat-giant-unit">nedlastinger</span>
+            </div>
+          </div>
+
+          <div class="stat-scene-foot">
+            <p class="stat-caption">Sammenlagt på flere modpacks. Det gikk noen helger med til testing.</p>
+            <span class="stat-scroll-cue" aria-hidden="true">Neste statistikk ↓</span>
+          </div>
+        </article>
+
+        <!-- 04 / YOUTUBE — CINEMA CRIMSON -->
+        <article class="stat-scene stat-scene-youtube" data-surface="crimson" data-stat-scene="3" aria-labelledby="stat-t-4">
+          <div class="stat-bg-motif motif-playhead" aria-hidden="true">
+            <span class="rec-pill"><i></i>REC · FLERE KANALER</span>
+          </div>
+          <div class="stat-scene-top">
+            <span class="stat-chapter-num">04 / 05</span>
+            <span class="stat-date">STATISTIKKER FRA ÅRA · PER DESEMBER 2026</span>
+          </div>
+
+          <div class="stat-scene-center">
+            <h3 id="stat-t-4" class="stat-kicker">YouTube</h3>
+            <div class="stat-hero-line">
+              <strong class="stat-giant" data-cine-count="100" data-cine-suffix="k+">100k+</strong>
+              <span class="stat-giant-unit">visninger</span>
+            </div>
+            <div class="stat-secondary-metric">
+              <span class="stat-sub-num" data-cine-count="1" data-cine-suffix="K+">1K+</span>
+              <span class="stat-sub-label">abonnenter</span>
+            </div>
+          </div>
+
+          <div class="stat-scene-foot">
+            <p class="stat-caption">Sammenlagt på flere kanaler gjennom årene.</p>
+            <div class="yt-scrubber" aria-hidden="true"><span class="yt-scrubber-fill" id="yt-scrubber-fill"></span></div>
+          </div>
+        </article>
+
+        <!-- 05 / FØRSTE PYTHON-KURS — WARM EDITORIAL ALABASTER -->
+        <article class="stat-scene stat-scene-python" data-surface="light" data-stat-scene="4" aria-labelledby="stat-t-5">
+          <div class="stat-bg-motif motif-python" aria-hidden="true">
+            <span>&gt;&gt;&gt; start()</span>
+          </div>
+          <div class="stat-scene-top">
+            <span class="stat-chapter-num">05 / 05</span>
+            <span class="stat-date">DER ALT STARTET · CA. 10 ÅR SIDEN</span>
+          </div>
+
+          <div class="stat-scene-center">
+            <h3 id="stat-t-5" class="stat-kicker">Første Python-kurs</h3>
+            <div class="stat-hero-line">
+              <strong class="stat-giant" data-cine-count="9" data-cine-suffix="">9</strong>
+              <span class="stat-giant-unit">år gammel</span>
+            </div>
+          </div>
+
+          <div class="stat-scene-foot">
+            <p class="stat-caption">Ungdomskurs i Python — her startet det som nå har blitt ti år med koding.</p>
+            <span class="stat-scroll-cue" aria-hidden="true">En siste ting ↓</span>
+          </div>
+        </article>
+
       </div>
+    </section>
 
-      <!-- Interaktiv statistikk-liste (hårfin arkitektur, ingen bokser) -->
-      <div class="stat-ledger" role="list" aria-label="Statistikker fra åra">
-        <button type="button" class="stat-row is-active" data-stat="0" aria-pressed="true">
-          <span class="sr-num">01</span>
-          <span class="sr-name">Satisfactory-mods</span>
-          <span class="sr-val" data-count-target="2.5" data-count-suffix="M+ visninger · 6 000+ nedlastinger" data-count-decimal="1">2,5M+ visninger · 6 000+ nedlastinger</span>
-          <span class="sr-bar" aria-hidden="true"><i style="transform: scaleX(1);"></i></span>
-        </button>
-
-        <button type="button" class="stat-row" data-stat="1" aria-pressed="false">
-          <span class="sr-num">02</span>
-          <span class="sr-name">Roblox</span>
-          <span class="sr-val" data-count-target="20" data-count-suffix="k+ spillere">20k+ spillere</span>
-          <span class="sr-bar" aria-hidden="true"><i style="transform: scaleX(0.68);"></i></span>
-        </button>
-
-        <button type="button" class="stat-row" data-stat="2" aria-pressed="false">
-          <span class="sr-num">03</span>
-          <span class="sr-name">Minecraft-modpacks</span>
-          <span class="sr-val" data-count-target="16" data-count-suffix="k+ nedlastinger">16k+ nedlastinger</span>
-          <span class="sr-bar" aria-hidden="true"><i style="transform: scaleX(0.62);"></i></span>
-        </button>
-
-        <button type="button" class="stat-row" data-stat="3" aria-pressed="false">
-          <span class="sr-num">04</span>
-          <span class="sr-name">YouTube</span>
-          <span class="sr-val" data-count-target="100" data-count-suffix="k+ visninger · 1K+ abonnenter">100k+ visninger · 1K+ abonnenter</span>
-          <span class="sr-bar" aria-hidden="true"><i style="transform: scaleX(0.8);"></i></span>
-        </button>
-
-        <button type="button" class="stat-row" data-stat="4" aria-pressed="false">
-          <span class="sr-num">05</span>
-          <span class="sr-name">Første Python-kurs</span>
-          <span class="sr-val">9 år gammel</span>
-          <span class="sr-bar" aria-hidden="true"><i style="transform: scaleX(0.45);"></i></span>
-        </button>
-      </div>
-
-      <!-- Innrammet Prosedyrell Lekegrind (3 interaktive moduser på lettvekts 2D Canvas) -->
+    <!-- PROSEDYRELL LEKEGRIND (Mørk obsidian-flate mellom Python-scenen og Kobolt-kontakt) -->
+    <section class="toybox-section" aria-label="Prosedyrell lekegrind">
       <article class="toybox-stage">
         <div class="toybox-head">
           <div>
