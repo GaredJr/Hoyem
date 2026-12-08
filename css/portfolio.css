@@ -492,9 +492,26 @@ em {
 }
 
 /* ==========================================================================
-   SHARED EDITORIAL CTA BUTTONS (frameless & high-craft)
+   SHARED EDITORIAL CTA BUTTONS & 3D SPLIT-WORD REVEAL MASKS (Lusion-style)
    ========================================================================== */
+.r-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.22em;
+  margin-bottom: -0.22em;
+  perspective: 800px;
+}
+
+.r-word {
+  display: inline-block;
+  transform-origin: bottom left;
+  will-change: transform, opacity;
+}
+
 .cta-solid {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -507,12 +524,35 @@ em {
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.22s ease, color 0.22s ease;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease;
   will-change: transform;
 }
 
-.cta-solid:hover {
+.cta-solid::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 105%;
+  width: 150%;
+  aspect-ratio: 1;
+  border-radius: 50%;
   background: var(--cyan);
+  transform: translate(-50%, 0) scale(0.15);
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.cta-solid > * {
+  position: relative;
+  z-index: 1;
+}
+
+.cta-solid:hover::before {
+  transform: translate(-50%, -56%) scale(1.1);
+}
+
+.cta-solid:hover {
   color: var(--obsidian-deep);
 }
 
@@ -521,8 +561,11 @@ em {
   color: var(--cobalt);
 }
 
-.cta-solid.cta-on-cobalt:hover {
+.cta-solid.cta-on-cobalt::before {
   background: var(--obsidian-deep);
+}
+
+.cta-solid.cta-on-cobalt:hover {
   color: var(--alabaster);
 }
 
@@ -2245,8 +2288,11 @@ em {
   box-shadow: 0 14px 40px rgba(255, 42, 109, 0.34);
 }
 
-.cta-solid.cta-warning:hover {
+.cta-solid.cta-warning::before {
   background: var(--alabaster);
+}
+
+.cta-solid.cta-warning:hover {
   color: var(--obsidian-deep);
 }
 
@@ -2354,6 +2400,50 @@ em {
   line-height: 0.86;
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
+  display: inline-block;
+  will-change: transform, filter;
+  transition: filter 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stat-giant.is-rolling {
+  filter: blur(1.4px);
+}
+
+.stat-meter-track {
+  width: min(520px, 100%);
+  height: 3px;
+  margin-top: 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 18%, transparent);
+  overflow: hidden;
+}
+
+.stat-meter-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: currentColor;
+  transform-origin: left;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+.stat-ghost-echo {
+  position: absolute;
+  right: -2vw;
+  top: 50%;
+  transform: translateY(-52%);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(8rem, 24vw, 22rem);
+  line-height: 0.82;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px color-mix(in srgb, currentColor 13%, transparent);
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+  will-change: transform;
 }
 
 .stat-giant-unit {
@@ -2495,18 +2585,23 @@ em {
   grid-template-columns: repeat(4, clamp(52px, 6.2vw, 92px));
   gap: 8px;
   position: absolute;
-  inset: auto var(--edge) 18% auto;
-  opacity: 0.22;
+  inset: auto var(--edge) 16% auto;
+  opacity: 0.48;
 }
 
 .motif-voxels span {
   aspect-ratio: 1;
-  border: 1.5px solid #46f59b;
-  background: rgba(70, 245, 155, 0.12);
+  border: 1.5px solid rgba(70, 245, 155, 0.32);
+  background: transparent;
+  transform: scale(0.86);
+  transition: background-color 0.45s ease, border-color 0.45s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
 }
 
-.motif-voxels span:nth-child(even) {
-  background: transparent;
+.motif-voxels span.is-lit {
+  background: rgba(70, 245, 155, 0.28);
+  border-color: #46f59b;
+  transform: scale(1);
+  box-shadow: 0 0 22px rgba(70, 245, 155, 0.32);
 }
 
 /* --- 04 / YOUTUBE — CINEMA CRIMSON --- */
@@ -2526,7 +2621,7 @@ em {
   font-family: var(--font-mono);
   font-size: 0.7rem;
   letter-spacing: 0.16em;
-  opacity: 0.78;
+  opacity: 0.86;
 }
 
 .motif-playhead .rec-pill i {
@@ -2535,10 +2630,30 @@ em {
   border-radius: 50%;
   background: #ffffff;
   box-shadow: 0 0 12px #ffffff;
+  animation: recBlink 1.3s ease-in-out infinite;
+}
+
+@keyframes recBlink {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.3; transform: scale(0.82); }
+}
+
+.yt-scrubber-wrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.yt-timecode {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
 }
 
 .yt-scrubber {
-  width: clamp(180px, 28vw, 340px);
+  width: clamp(160px, 26vw, 320px);
   height: 4px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.28);
@@ -2551,7 +2666,7 @@ em {
   height: 100%;
   background: #ffffff;
   transform-origin: left;
-  transform: scaleX(0.18);
+  transform: scaleX(0.14);
 }
 
 /* --- 05 / FØRSTE PYTHON-KURS — WARM EDITORIAL ALABASTER --- */
@@ -2565,15 +2680,22 @@ em {
   color: var(--cobalt);
 }
 
-.motif-python span {
+.motif-python .py-echo {
   position: absolute;
   right: var(--edge);
   top: 26%;
   font-family: var(--font-mono);
-  font-size: clamp(1.2rem, 3vw, 2.8rem);
+  font-size: clamp(1.2rem, 3vw, 2.7rem);
   font-weight: 600;
   letter-spacing: -0.02em;
-  color: rgba(22, 45, 255, 0.12);
+  color: rgba(22, 45, 255, 0.22);
+}
+
+.motif-python .py-echo::after {
+  content: "▍";
+  margin-left: 4px;
+  color: var(--cobalt);
+  animation: recBlink 1s steps(1) infinite;
 }
 
 /* ==========================================================================

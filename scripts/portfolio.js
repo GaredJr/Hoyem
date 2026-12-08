@@ -161,31 +161,61 @@
     uniform vec2 u_mouse;
     uniform float u_px;
 
-    float hash(vec2 p) {
-      return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+    mat2 rot(float a) {
+      float s = sin(a), c = cos(a);
+      return mat2(c, -s, s, c);
     }
 
-    float noise(vec2 p) {
-      vec2 i = floor(p);
-      vec2 f = fract(p);
-      vec2 u = f * f * (3.0 - 2.0 * f);
-      return mix(
-        mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
-        mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
-        u.y
-      );
+    float sdTorus(vec3 p, vec2 t) {
+      vec2 q = vec2(length(p.xz) - t.x, p.y);
+      return length(q) - t.y;
     }
 
-    float fbm(vec2 p) {
-      float v = 0.0;
-      float a = 0.5;
-      mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
-      for (int i = 0; i < 4; i++) {
-        v += a * noise(p);
-        p = rot * p * 2.04;
-        a *= 0.5;
-      }
-      return v;
+    float sdCapsule(vec3 p, vec3 a, vec3 b, float r) {
+      vec3 pa = p - a, ba = b - a;
+      float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+      return length(pa - ba * h) - r;
+    }
+
+    vec2 sminMat(vec2 a, vec2 b, float k) {
+      float h = clamp(0.5 + 0.5 * (b.x - a.x) / k, 0.0, 1.0);
+      float d = mix(b.x, a.x, h) - k * h * (1.0 - h);
+      float m = mix(b.y, a.y, h);
+      return vec2(d, m);
+    }
+
+    vec2 mapScene(vec3 p) {
+      // Interactive pointer + continuous studio orbit
+      float mx = (u_mouse.x - 0.5) * 2.2;
+      float my = (u_mouse.y - 0.5) * 1.6;
+      vec3 q = p;
+      q.xz *= rot(u_time * 0.42 + mx);
+      q.yz *= rot(sin(u_time * 0.35) * 0.32 - my);
+
+      // Sculptural 3D Ø: electric cobalt torus + pearl-white diagonal slash
+      float ring = sdTorus(q.xzy, vec2(0.84, 0.23));
+      float slash = sdCapsule(q, vec3(-0.88, -0.88, 0.0), vec3(0.88, 0.88, 0.0), 0.165);
+      vec2 res = sminMat(vec2(ring, 0.0), vec2(slash, 1.0), 0.14);
+
+      // Orbiting glossy Lusion-style chrome/cobalt/magenta spheres
+      float t = u_time * 0.72;
+      vec3 s1p = vec3(cos(t) * 1.18, sin(t * 1.2) * 0.68, sin(t) * 0.92);
+      vec3 s2p = vec3(sin(t * 0.85 + 2.1) * 1.05, cos(t * 0.95) * 0.95, cos(t * 0.85) * 0.8);
+      vec3 s3p = vec3(cos(t * 1.1 + 4.2) * 0.86, sin(t * 0.7 + 1.0) * 1.08, -sin(t * 1.1) * 0.9);
+
+      res = sminMat(res, vec2(length(q - s1p) - 0.28, 2.0), 0.22);
+      res = sminMat(res, vec2(length(q - s2p) - 0.23, 1.0), 0.18);
+      res = sminMat(res, vec2(length(q - s3p) - 0.20, 0.0), 0.18);
+      return res;
+    }
+
+    vec3 calcNormal(vec3 p) {
+      vec2 e = vec2(0.003, 0.0);
+      return normalize(vec3(
+        mapScene(p + e.xyy).x - mapScene(p - e.xyy).x,
+        mapScene(p + e.yxy).x - mapScene(p - e.yxy).x,
+        mapScene(p + e.yyx).x - mapScene(p - e.yyx).x
+      ));
     }
 
     void main() {
@@ -196,37 +226,63 @@
       vec2 uv = frag / u_res;
       float aspect = u_res.x / max(1.0, u_res.y);
       vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
-      vec2 m = (u_mouse - 0.5) * vec2(aspect, 1.0);
 
-      float d = length(p - m);
-      vec2 pull = normalize(p - m + 0.0001) * exp(-d * 3.0) * 0.24;
+      // Studio dark gradient backdrop with subtle cobalt backlight
+      vec3 col = mix(vec3(0.03, 0.04, 0.09), vec3(0.05, 0.09, 0.24), smoothstep(-0.6, 0.65, p.y));
+      col += vec3(0.09, 0.18, 1.0) * exp(-length(p) * 2.1) * 0.42;
 
-      float t = u_time * 0.26;
-      vec2 q = vec2(
-        fbm(p * 1.85 + vec2(t, -t * 0.6) - pull),
-        fbm(p * 1.85 + vec2(-t * 0.55, t * 0.8) + vec2(2.8, 1.7))
-      );
-      float f = fbm(p * 2.25 + q * 1.9);
+      vec3 ro = vec3(0.0, 0.0, 4.45);
+      vec3 rd = normalize(vec3(p, -1.78));
 
-      // Sculptural glossy bands + cobalt/cyan/magenta specular optics
-      vec3 deep = vec3(0.03, 0.04, 0.11);
-      vec3 cobalt = vec3(0.09, 0.18, 1.0);
-      vec3 cyan = vec3(0.22, 0.95, 1.0);
-      vec3 magenta = vec3(1.0, 0.17, 0.43);
+      float t = 0.0;
+      float mat = 0.0;
+      bool hit = false;
+      for (int i = 0; i < 42; i++) {
+        vec3 pos = ro + rd * t;
+        vec2 h = mapScene(pos);
+        if (h.x < 0.0025) {
+          hit = true;
+          mat = h.y;
+          break;
+        }
+        t += h.x;
+        if (t > 7.5) break;
+      }
 
-      float ridge = smoothstep(0.42, 0.58, sin(f * 13.0 - u_time * 0.9) * 0.5 + 0.5);
-      float spec = pow(clamp(f * 1.15, 0.0, 1.0), 3.0);
+      if (hit) {
+        vec3 pos = ro + rd * t;
+        vec3 n = calcNormal(pos);
 
-      vec3 col = mix(deep, cobalt, smoothstep(0.18, 0.72, f));
-      col = mix(col, cyan, pow(clamp(f * ridge, 0.0, 1.0), 1.45) * 0.78);
-      col = mix(col, magenta, smoothstep(0.68, 0.95, q.x) * 0.45);
-      col += cyan * exp(-d * 3.8) * 0.34;
-      col += vec3(0.95, 0.97, 1.0) * spec * ridge * 0.18;
+        // Material albedo: 0 = Electric Cobalt, 1 = Pearl Alabaster, 2 = Glossy Obsidian Chrome
+        vec3 cCobalt = vec3(0.08, 0.18, 1.0);
+        vec3 cPearl = vec3(0.92, 0.94, 0.98);
+        vec3 cObsidian = vec3(0.06, 0.07, 0.12);
+        vec3 baseCol = mat < 1.0
+          ? mix(cCobalt, cPearl, clamp(mat, 0.0, 1.0))
+          : mix(cPearl, cObsidian, clamp(mat - 1.0, 0.0, 1.0));
 
-      // Crisp optical aperture vignette
-      float vig = 1.0 - smoothstep(0.36, 1.12, length(p));
-      col *= (0.52 + 0.48 * vig);
+        vec3 keyDir = normalize(vec3(0.65, 0.85, 0.7));
+        vec3 rimDir = normalize(vec3(-0.85, -0.35, 0.45));
+        vec3 fillDir = normalize(vec3(0.2, -0.8, 0.6));
 
+        float diff = max(dot(n, keyDir), 0.0);
+        float fill = max(dot(n, fillDir), 0.0);
+        float spec = pow(max(dot(n, normalize(keyDir - rd)), 0.0), 46.0);
+        float spec2 = pow(max(dot(n, normalize(rimDir - rd)), 0.0), 22.0);
+        float fresnel = pow(1.0 - max(dot(n, -rd), 0.0), 3.0);
+
+        // Soft 2-tap ambient occlusion
+        float ao = clamp(mapScene(pos + n * 0.16).x / 0.16, 0.25, 1.0);
+
+        col = baseCol * (0.16 + 0.84 * diff) * ao;
+        col += vec3(0.18, 0.34, 1.0) * fill * 0.28;
+        col += vec3(0.22, 0.95, 1.0) * fresnel * 0.72;
+        col += vec3(1.0, 0.18, 0.46) * spec2 * 0.45;
+        col += vec3(1.0, 1.0, 1.0) * spec * 1.05;
+      }
+
+      // Gentle vignette
+      col *= 1.0 - smoothstep(0.55, 1.35, length(p)) * 0.32;
       gl_FragColor = vec4(col, 1.0);
     }
   `;
@@ -725,6 +781,7 @@
      7. GSAP Scroll Choreography (Adaptive Header, Elastic Curves, Pinned Gallery)
      -------------------------------------------------------------------------- */
   const mastEl = document.getElementById("mast");
+  const cursorEl = document.getElementById("cursor");
   const mastNavLinks = Array.from(document.querySelectorAll(".mast-nav a"));
   const statSceneEls = Array.from(document.querySelectorAll(".stat-scene"));
   const surfaceSections = [
@@ -759,6 +816,9 @@
     mastNavLinks.forEach((a) => {
       a.classList.toggle("is-active", a.dataset.nav === activeNav);
     });
+    if (cursorEl && cursorEl.classList.contains("is-labeled")) {
+      cursorEl.classList.remove("is-labeled");
+    }
   }
 
   window.addEventListener("scroll", updateAdaptiveMast, { passive: true });
@@ -821,65 +881,83 @@
         });
       }
 
-      // 5 Fullscreen Cinematic Stat Scenes: sticky depth, count-up & per-scene motifs
-      function formatCineCount(val, dec, sep, suffix) {
-        let txt = dec > 0 ? val.toFixed(dec).replace(".", ",") : String(Math.round(val));
-        if (sep && txt.length > 3) {
-          txt = txt.replace(/\B(?=(\d{3})+(?!\d))/g, sep);
-        }
-        return txt + suffix;
-      }
-
-      function animateSceneCounters(sceneEl) {
-        const els = sceneEl.querySelectorAll("[data-cine-count]");
-        els.forEach((el) => {
-          const target = parseFloat(el.getAttribute("data-cine-count") || "0");
-          const dec = parseInt(el.getAttribute("data-cine-dec") || "0", 10);
-          const sep = el.getAttribute("data-cine-sep") || "";
-          const suffix = el.getAttribute("data-cine-suffix") || "";
-          if (motionPaused || reducedQuery.matches) {
-            el.textContent = formatCineCount(target, dec, sep, suffix);
-            return;
+      // Hero scroll-directed cinema push (Lusion-style depth parallax)
+      if (heroPortal) {
+        window.gsap.to(heroPortal, {
+          y: -36,
+          scale: 1.05,
+          ease: "none",
+          scrollTrigger: {
+            trigger: "#hero",
+            start: "top top",
+            end: "bottom top",
+            scrub: 0.5
           }
-          const state = { v: 0 };
-          window.gsap.killTweensOf(el);
-          window.gsap.to(state, {
-            v: target,
-            duration: target >= 1000 ? 1.15 : 0.95,
-            ease: "power3.out",
-            onUpdate: () => {
-              el.textContent = formatCineCount(state.v, dec, sep, suffix);
-            }
-          });
+        });
+      }
+      const heroEditorial = document.querySelector(".hero-editorial");
+      if (heroEditorial) {
+        window.gsap.to(heroEditorial, {
+          y: -26,
+          ease: "none",
+          scrollTrigger: {
+            trigger: "#hero",
+            start: "top top",
+            end: "bottom top",
+            scrub: 0.5
+          }
         });
       }
 
-      statSceneEls.forEach((scene, i) => {
-        // Trigger smooth truth-value count-up whenever the chapter enters
+      // Lusion-style 3D split-word reveals on major chapter headings
+      document.querySelectorAll("[data-reveal]").forEach((heading) => {
+        const words = heading.querySelectorAll(".r-word");
+        if (!words.length) return;
+        window.gsap.set(words, { yPercent: 112, rotateX: -24, opacity: 0 });
         window.ScrollTrigger.create({
-          trigger: scene,
-          start: "top 68%",
+          trigger: heading,
+          start: "top 86%",
+          once: true,
           onEnter: () => {
-            animateSceneCounters(scene);
-            playSound("tick");
-          },
-          onEnterBack: () => {
-            animateSceneCounters(scene);
+            window.gsap.to(words, {
+              yPercent: 0,
+              rotateX: 0,
+              opacity: 1,
+              duration: 0.82,
+              stagger: 0.08,
+              ease: "power3.out"
+            });
           }
         });
+      });
 
-        // Subtle upward cinema parallax on the typography as the next full-bleed poster glides over (always 100% crisp contrast)
+      // 5 Fullscreen Cinematic Stat Scenes: sticky typography parallax, opposing ghost echoes & motifs
+      statSceneEls.forEach((scene, i) => {
         const nextScene = statSceneEls[i + 1] || document.querySelector(".toybox-section");
         const centerContent = scene.querySelector(".stat-scene-center");
         if (nextScene && centerContent) {
           window.gsap.to(centerContent, {
-            y: -40,
+            y: -42,
             ease: "none",
             scrollTrigger: {
               trigger: nextScene,
-              start: "top 70%",
+              start: "top 75%",
               end: "top top",
               scrub: 0.4
+            }
+          });
+        }
+
+        const ghostEcho = scene.querySelector(".stat-ghost-echo");
+        if (ghostEcho) {
+          window.gsap.fromTo(ghostEcho, { xPercent: 8 }, {
+            xPercent: -12,
+            ease: "none",
+            scrollTrigger: {
+              trigger: scene,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.65
             }
           });
         }
@@ -889,8 +967,8 @@
       const robloxBlks = document.querySelectorAll(".motif-blocks .blk");
       if (robloxBlks.length) {
         window.gsap.to(robloxBlks, {
-          y: -55,
-          rotate: (idx) => (idx % 2 === 0 ? 28 : -30),
+          y: -64,
+          rotate: (idx) => (idx % 2 === 0 ? 32 : -34),
           ease: "none",
           scrollTrigger: {
             trigger: ".stat-scene-roblox",
@@ -903,8 +981,8 @@
 
       const voxels = document.querySelector(".motif-voxels");
       if (voxels) {
-        window.gsap.fromTo(voxels, { y: 40 }, {
-          y: -50,
+        window.gsap.fromTo(voxels, { y: 46 }, {
+          y: -52,
           ease: "none",
           scrollTrigger: {
             trigger: ".stat-scene-minecraft",
@@ -916,15 +994,22 @@
       }
 
       const ytBar = document.getElementById("yt-scrubber-fill");
+      const ytTimecode = document.getElementById("yt-timecode");
       if (ytBar) {
-        window.gsap.fromTo(ytBar, { scaleX: 0.14 }, {
+        window.gsap.fromTo(ytBar, { scaleX: 0.08 }, {
           scaleX: 1,
           ease: "none",
           scrollTrigger: {
             trigger: ".stat-scene-youtube",
             start: "top 80%",
             end: "bottom 20%",
-            scrub: 0.4
+            scrub: 0.4,
+            onUpdate: (self) => {
+              if (ytTimecode) {
+                const secs = Math.round(self.progress * 60);
+                ytTimecode.textContent = secs >= 60 ? "01:00" : `00:${String(secs).padStart(2, "0")}`;
+              }
+            }
           }
         });
       }
@@ -1301,6 +1386,157 @@
   }
 
   /* --------------------------------------------------------------------------
+     9b. Bulletproof Rolling Stat Counter Engine (IntersectionObserver on center)
+     -------------------------------------------------------------------------- */
+  function formatCineCount(val, dec, sep, suffix) {
+    let txt = dec > 0 ? val.toFixed(dec).replace(".", ",") : String(Math.round(val));
+    if (sep && txt.length > 3) {
+      txt = txt.replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+    }
+    return txt + suffix;
+  }
+
+  function resetStatScene(scene) {
+    if (scene._rafId) {
+      window.cancelAnimationFrame(scene._rafId);
+      scene._rafId = 0;
+    }
+    scene._played = false;
+    scene.querySelectorAll("[data-cine-count]").forEach((el) => {
+      const dec = parseInt(el.getAttribute("data-cine-dec") || "0", 10);
+      const sep = el.getAttribute("data-cine-sep") || "";
+      const suffix = el.getAttribute("data-cine-suffix") || "";
+      el.textContent = formatCineCount(0, dec, sep, suffix);
+      el.classList.remove("is-rolling");
+      el.style.transform = "";
+    });
+    const meter = scene.querySelector(".stat-meter-fill");
+    if (meter) meter.style.transform = "scaleX(0)";
+    scene.querySelectorAll(".motif-voxels span").forEach((s) => s.classList.remove("is-lit"));
+    const pyEcho = scene.querySelector("#py-echo");
+    if (pyEcho) pyEcho.textContent = ">>> ";
+  }
+
+  function lockStatSceneFinal(scene) {
+    if (scene._rafId) {
+      window.cancelAnimationFrame(scene._rafId);
+      scene._rafId = 0;
+    }
+    scene._played = true;
+    scene.querySelectorAll("[data-cine-count]").forEach((el) => {
+      const target = parseFloat(el.getAttribute("data-cine-count") || "0");
+      const dec = parseInt(el.getAttribute("data-cine-dec") || "0", 10);
+      const sep = el.getAttribute("data-cine-sep") || "";
+      const suffix = el.getAttribute("data-cine-suffix") || "";
+      el.textContent = formatCineCount(target, dec, sep, suffix);
+      el.classList.remove("is-rolling");
+      el.style.transform = "";
+    });
+    const meter = scene.querySelector(".stat-meter-fill");
+    if (meter) meter.style.transform = "scaleX(1)";
+    scene.querySelectorAll(".motif-voxels span").forEach((s) => s.classList.add("is-lit"));
+    const pyEcho = scene.querySelector("#py-echo");
+    if (pyEcho) pyEcho.textContent = pyEcho.getAttribute("data-py-full") || ">>> alder = 9";
+  }
+
+  function lockAllStatCounters() {
+    statSceneEls.forEach(lockStatSceneFinal);
+  }
+
+  function rollStatScene(scene) {
+    if (motionPaused || reducedQuery.matches) {
+      lockStatSceneFinal(scene);
+      return;
+    }
+    if (scene._rafId) window.cancelAnimationFrame(scene._rafId);
+    scene._played = true;
+
+    const counters = Array.from(scene.querySelectorAll("[data-cine-count]")).map((el) => ({
+      el,
+      target: parseFloat(el.getAttribute("data-cine-count") || "0"),
+      dec: parseInt(el.getAttribute("data-cine-dec") || "0", 10),
+      sep: el.getAttribute("data-cine-sep") || "",
+      suffix: el.getAttribute("data-cine-suffix") || ""
+    }));
+    const meter = scene.querySelector(".stat-meter-fill");
+    const voxelBlocks = Array.from(scene.querySelectorAll(".motif-voxels span"));
+    const pyEcho = scene.querySelector("#py-echo");
+    const pyFull = pyEcho ? (pyEcho.getAttribute("data-py-full") || ">>> alder = 9") : "";
+
+    const duration = 1750;
+    const startTs = performance.now();
+    playSound("tick");
+
+    counters.forEach(({ el }) => el.classList.add("is-rolling"));
+
+    function step(now) {
+      const p = Math.min(1, (now - startTs) / duration);
+      // Smooth dramatic ease-out so the final digits visibly slow into place with zero overshoot
+      const eased = 1 - Math.pow(1 - p, 3.6);
+
+      counters.forEach(({ el, target, dec, sep, suffix }) => {
+        el.textContent = formatCineCount(target * eased, dec, sep, suffix);
+        const lift = (1 - eased) * 20;
+        const sc = 0.94 + eased * 0.06;
+        el.style.transform = `translate3d(0, ${lift.toFixed(1)}px, 0) scale(${sc.toFixed(4)})`;
+        if (p > 0.72) el.classList.remove("is-rolling");
+      });
+
+      if (meter) {
+        meter.style.transform = `scaleX(${eased.toFixed(4)})`;
+      }
+
+      if (voxelBlocks.length) {
+        const litCount = Math.floor(eased * (voxelBlocks.length + 0.5));
+        for (let i = 0; i < voxelBlocks.length; i++) {
+          voxelBlocks[i].classList.toggle("is-lit", i < litCount);
+        }
+      }
+
+      if (pyEcho && pyFull) {
+        const chars = Math.max(4, Math.round(4 + eased * (pyFull.length - 4)));
+        pyEcho.textContent = pyFull.slice(0, chars);
+      }
+
+      if (p < 1 && !motionPaused) {
+        scene._rafId = window.requestAnimationFrame(step);
+      } else {
+        scene._rafId = 0;
+        lockStatSceneFinal(scene);
+        playSound("confirm");
+      }
+    }
+
+    scene._rafId = window.requestAnimationFrame(step);
+  }
+
+  if (statSceneEls.length) {
+    if (motionPaused || reducedQuery.matches) {
+      lockAllStatCounters();
+    } else if ("IntersectionObserver" in window) {
+      statSceneEls.forEach(resetStatScene);
+      const statObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          const scene = entry.target.closest(".stat-scene");
+          if (!scene) return;
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.4 && !scene._played) {
+            rollStatScene(scene);
+          } else if (!entry.isIntersecting && entry.boundingClientRect.top > window.innerHeight * 0.85) {
+            resetStatScene(scene);
+          }
+        });
+      }, { threshold: [0, 0.4, 0.7] });
+
+      statSceneEls.forEach((scene) => {
+        const center = scene.querySelector(".stat-scene-center") || scene;
+        statObserver.observe(center);
+      });
+    } else {
+      lockAllStatCounters();
+    }
+  }
+
+  /* --------------------------------------------------------------------------
      10. Procedural Toybox (#bonus-shader — 3 lightweight 2D Canvas modes)
      -------------------------------------------------------------------------- */
   const toyCanvas = document.getElementById("bonus-shader");
@@ -1591,6 +1827,7 @@
     if (motionText) motionText.textContent = paused ? "Bevegelse: av" : "Bevegelse: på";
     if (paused) {
       if (lenis) lenis.stop();
+      lockAllStatCounters();
       drawBgShader();
       drawOledScope();
       drawToybox();
@@ -1611,7 +1848,6 @@
   /* --------------------------------------------------------------------------
      13. Magnetic Pull, 3D Tilt & Contextual Morphing Cursor
      -------------------------------------------------------------------------- */
-  const cursorEl = document.getElementById("cursor");
   const cursorPill = document.getElementById("cursor-pill");
   let cursorShown = false;
 
