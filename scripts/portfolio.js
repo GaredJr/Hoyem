@@ -121,6 +121,7 @@
   let smoothMY = 0.48;
   let heroScrollProgress = 0;
   let smoothScrollP = 0;
+  let heroImpulse = 10.0;
   let shaderTime = 0;
 
   function compileShader(gl, type, src) {
@@ -168,6 +169,7 @@
     uniform vec2 u_mouse;
     uniform float u_px;
     uniform float u_scroll;
+    uniform float u_impulse;
 
     mat2 rot(float a) {
       float s = sin(a), c = cos(a);
@@ -199,14 +201,17 @@
       q.xz *= rot(u_time * 0.42 + mx + u_scroll * 1.15);
       q.yz *= rot(sin(u_time * 0.35) * 0.32 - my - u_scroll * 0.42);
 
+      float pulseEnv = exp(-u_impulse * 2.8);
+      float ripple = sin(length(q) * 14.0 - u_impulse * 13.0) * pulseEnv * 0.045;
+
       // Sculptural 3D Ø: electric cobalt torus + pearl-white diagonal slash
-      float ring = sdTorus(q.xzy, vec2(0.84, 0.23));
-      float slash = sdCapsule(q, vec3(-0.88, -0.88, 0.0), vec3(0.88, 0.88, 0.0), 0.165);
+      float ring = sdTorus(q.xzy, vec2(0.84, 0.23)) + ripple;
+      float slash = sdCapsule(q, vec3(-0.88, -0.88, 0.0), vec3(0.88, 0.88, 0.0), 0.165) + ripple * 0.7;
       vec2 res = sminMat(vec2(ring, 0.0), vec2(slash, 1.0), 0.14);
 
-      // Orbiting chrome/cobalt/magenta spheres directed outward as page scrolls
+      // Orbiting chrome/cobalt/magenta spheres pushed by scroll and click impulse
       float t = u_time * 0.72;
-      float orbitScale = 1.0 + u_scroll * 0.42;
+      float orbitScale = 1.0 + u_scroll * 0.42 + pulseEnv * 0.34;
       vec3 s1p = vec3(cos(t) * 1.18, sin(t * 1.2) * 0.68, sin(t) * 0.92) * orbitScale;
       vec3 s2p = vec3(sin(t * 0.85 + 2.1) * 1.05, cos(t * 0.95) * 0.95, cos(t * 0.85) * 0.8) * orbitScale;
       vec3 s3p = vec3(cos(t * 1.1 + 4.2) * 0.86, sin(t * 0.7 + 1.0) * 1.08, -sin(t * 1.1) * 0.9) * orbitScale;
@@ -229,12 +234,9 @@
     vec3 envCol(vec3 r) {
       float sky = smoothstep(-0.2, 0.85, r.y);
       vec3 env = mix(vec3(0.025, 0.03, 0.065), vec3(0.10, 0.22, 0.72), sky);
-      // Crisp studio softbox strip overhead
       float box = smoothstep(0.62, 0.78, r.y) * smoothstep(0.65, 0.0, abs(r.x));
       env += vec3(0.88, 0.94, 1.0) * box * 0.95;
-      // Warm magenta kicker rim
       env += vec3(1.0, 0.16, 0.44) * smoothstep(0.25, 0.9, -r.x * 0.7 - r.y * 0.4) * 0.42;
-      // Electric cyan horizon glow
       env += vec3(0.16, 0.88, 1.0) * smoothstep(0.18, 0.85, r.x * 0.8 + r.y * 0.25) * 0.35;
       return env;
     }
@@ -252,11 +254,17 @@
       vec2 centerOffset = isLandscape ? vec2(0.36, 0.02) : vec2(0.0, -0.32);
       vec2 glowP = p - centerOffset;
 
-      // Studio obsidian void with subtle animated atmospheric shimmer around sculpture
       vec3 bgVoid = vec3(0.027, 0.031, 0.051);
       float shimmer = 0.88 + 0.12 * sin(u_time * 0.8 + glowP.x * 3.0 - glowP.y * 2.0);
       vec3 col = bgVoid + vec3(0.08, 0.17, 0.98) * exp(-length(glowP) * 2.0) * 0.46 * shimmer;
       col += vec3(0.14, 0.74, 1.0) * exp(-length(glowP - vec2(0.22, 0.22)) * 2.7) * 0.15;
+
+      // Subtle impulse shockwave ring on click/tap
+      float pulseEnv = exp(-u_impulse * 2.8);
+      if (u_impulse < 1.5) {
+        float ringGlow = exp(-abs(length(glowP) - u_impulse * 0.72) * 18.0) * pulseEnv * 0.38;
+        col += vec3(0.22, 0.9, 1.0) * ringGlow;
+      }
 
       float camZ = (isLandscape ? 5.15 : 6.15) - u_scroll * 0.95;
       vec3 ro = vec3(0.0, 0.0, camZ);
@@ -282,7 +290,6 @@
         vec3 n = calcNormal(pos);
         vec3 refl = reflect(rd, n);
 
-        // 0 = Anodised Cobalt, 1 = Satin Pearl, 2 = Liquid Obsidian Chrome
         vec3 cCobalt = vec3(0.07, 0.17, 1.0);
         vec3 cPearl = vec3(0.92, 0.94, 0.98);
         vec3 cObsidian = vec3(0.05, 0.06, 0.11);
@@ -294,20 +301,28 @@
         vec3 rimDir = normalize(vec3(-0.85, -0.35, 0.45));
         float diff = max(dot(n, keyDir), 0.0);
         float ao = clamp(mapScene(pos + n * 0.16).x / 0.16, 0.25, 1.0);
-        float fresnel = pow(1.0 - max(dot(n, -rd), 0.0), 3.0);
+        float ndv = max(dot(n, -rd), 0.0);
+        float fresnel = pow(1.0 - ndv, 2.8);
+
+        // Chromatic glass prism dispersion along grazing silhouettes
+        vec3 prism = vec3(
+          pow(1.0 - ndv, 2.4),
+          pow(1.0 - ndv, 3.1),
+          pow(1.0 - ndv, 3.9)
+        );
+        vec3 prismTint = prism * mix(vec3(0.28, 0.92, 1.0), vec3(1.0, 0.24, 0.62), clamp(n.x * 0.5 + 0.5, 0.0, 1.0));
 
         float specTight = pow(max(dot(n, normalize(keyDir - rd)), 0.0), 72.0);
         float specBroad = pow(max(dot(n, normalize(keyDir - rd)), 0.0), 16.0);
         float specRim = pow(max(dot(n, normalize(rimDir - rd)), 0.0), 24.0);
 
-        // Iridescent coat shift
         vec3 irid = mix(vec3(0.22, 0.92, 1.0), vec3(0.88, 0.22, 0.65), clamp(n.y * 0.5 + 0.5, 0.0, 1.0));
         vec3 env = envCol(refl);
         float chromeWeight = mat >= 1.2 ? 0.55 : 0.26;
 
         col = baseCol * (0.14 + 0.78 * diff) * ao;
         col += env * (chromeWeight + 0.52 * fresnel) * ao;
-        col += irid * fresnel * 0.58;
+        col += irid * fresnel * 0.42 + prismTint * 0.44;
         col += vec3(1.0, 0.18, 0.46) * specRim * 0.48;
         col += vec3(0.65, 0.85, 1.0) * specBroad * 0.22;
         col += vec3(1.0, 1.0, 1.0) * specTight * 1.15;
@@ -335,7 +350,8 @@
         time: bgGl.getUniformLocation(bgProgram, "u_time"),
         mouse: bgGl.getUniformLocation(bgProgram, "u_mouse"),
         px: bgGl.getUniformLocation(bgProgram, "u_px"),
-        scroll: bgGl.getUniformLocation(bgProgram, "u_scroll")
+        scroll: bgGl.getUniformLocation(bgProgram, "u_scroll"),
+        impulse: bgGl.getUniformLocation(bgProgram, "u_impulse")
       };
       resizeBgShader(true);
     } catch {
@@ -374,6 +390,7 @@
     const scale = window.innerWidth <= 640 ? 0.42 : 0.56;
     bgGl.uniform1f(bgUniforms.px, shaderPixelSize > 0 ? Math.max(2, shaderPixelSize * scale) : 0.0);
     if (bgUniforms.scroll) bgGl.uniform1f(bgUniforms.scroll, smoothScrollP);
+    if (bgUniforms.impulse) bgGl.uniform1f(bgUniforms.impulse, heroImpulse);
     bgGl.drawArrays(bgGl.TRIANGLE_STRIP, 0, 4);
   }
 
@@ -383,6 +400,13 @@
       portalMX = Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width)));
       portalMY = Math.max(0, Math.min(1, (e.clientY - r.top) / Math.max(1, r.height)));
     }, { passive: true });
+
+    heroSectionEl.addEventListener("pointerdown", (e) => {
+      if (motionPaused || reducedQuery.matches) return;
+      if (e.target instanceof Element && e.target.closest("a, button")) return;
+      heroImpulse = 0.0;
+      playSound("pop");
+    });
 
     heroSectionEl.addEventListener("pointerleave", () => {
       portalMX = 0.52;
@@ -440,9 +464,15 @@
 
     const ring = curtain.querySelector(".glyph-ring");
     const slash = curtain.querySelector(".glyph-slash");
+    const eyebrow = document.querySelector(".hero-eyebrow");
+    const stickerInit = document.getElementById("sticker-btn");
+    const bottomBar = document.querySelector(".hero-bottom-bar");
     const counter = { v: 0 };
 
     window.gsap.set(heroWords, { yPercent: 112, rotateX: -24, opacity: 0 });
+    if (eyebrow) window.gsap.set(eyebrow, { y: -12, opacity: 0 });
+    if (stickerInit) window.gsap.set(stickerInit, { scale: 0.78, opacity: 0 });
+    if (bottomBar) window.gsap.set(bottomBar, { y: 18, opacity: 0 });
 
     const tl = window.gsap.timeline({
       onComplete: () => {
@@ -481,6 +511,10 @@
       ease: "power2.out"
     }, 0.66);
 
+    if (eyebrow) {
+      tl.to(eyebrow, { y: 0, opacity: 1, duration: 0.52, ease: "power3.out" }, 0.66);
+    }
+
     tl.to(heroWords, {
       yPercent: 0,
       rotateX: 0,
@@ -489,6 +523,13 @@
       stagger: 0.065,
       ease: "power3.out"
     }, 0.68);
+
+    if (stickerInit) {
+      tl.to(stickerInit, { scale: 1, opacity: 1, duration: 0.55, ease: "back.out(1.7)" }, 0.82);
+    }
+    if (bottomBar) {
+      tl.to(bottomBar, { y: 0, opacity: 1, duration: 0.56, ease: "power3.out" }, 0.86);
+    }
   }
   runApertureIntro();
 
@@ -869,6 +910,8 @@
   const scrollProgressFill = document.getElementById("scroll-progress-fill");
   const mastNavIndicator = document.getElementById("mast-nav-indicator");
   const heroScrollCue = document.getElementById("hero-scroll-cue");
+  const chapterRailEl = document.getElementById("chapter-rail");
+  const railItems = Array.from(document.querySelectorAll("#chapter-rail .rail-item"));
   const mastNavLinks = Array.from(document.querySelectorAll(".mast-nav a"));
   const statSceneEls = Array.from(document.querySelectorAll(".stat-scene"));
   const surfaceSections = [
@@ -901,6 +944,13 @@
     if (mastEl && mastEl.dataset.surface !== activeSurface) {
       mastEl.dataset.surface = activeSurface;
     }
+    if (chapterRailEl && chapterRailEl.dataset.surface !== activeSurface) {
+      chapterRailEl.dataset.surface = activeSurface;
+    }
+    const railTarget = activeNav || "top";
+    railItems.forEach((item) => {
+      item.classList.toggle("is-active", item.dataset.railNav === railTarget);
+    });
     mastNavLinks.forEach((a) => {
       a.classList.toggle("is-active", a.dataset.nav === activeNav);
     });
@@ -1275,6 +1325,7 @@
     // Desktop Pinned Horizontal Gallery (Fokus-modus)
     mm.add("(min-width: 961px) and (prefers-reduced-motion: no-preference)", () => {
       const track = document.getElementById("gallery-track");
+      const gridFloor = document.getElementById("gallery-grid-floor");
       if (!track || !galleryEl || slides.length < 2) return;
 
       const getDist = () => Math.max(0, track.scrollWidth - window.innerWidth);
@@ -1295,6 +1346,10 @@
             const p = self.progress;
             const idx = Math.min(slides.length - 1, Math.round(p * (slides.length - 1)));
             setGalleryUI(idx, p);
+
+            if (gridFloor) {
+              gridFloor.style.backgroundPosition = `${(-p * 420).toFixed(1)}px 0px`;
+            }
 
             // Jesper-inspired velocity-reactive 3D gallery bend
             const lean = Math.max(-7, Math.min(7, scrollVelocity * 0.2));
@@ -1405,8 +1460,9 @@
   /* --------------------------------------------------------------------------
      8. Project Interactions: Managetic sheen, Vortex live tokens, Zero IDE, gESP, Blobdle
      -------------------------------------------------------------------------- */
-  // 01: Managetic pointer-tracked glass reflection
+  // 01: Managetic pointer-tracked glass reflection + Interactive Feature Spotlight Tour
   const phoneAperture = document.querySelector(".phone-aperture");
+  const manageticTagBtns = Array.from(document.querySelectorAll(".m-tag-btn"));
   if (phoneAperture && finePointer.matches) {
     phoneAperture.addEventListener("pointermove", (e) => {
       const r = phoneAperture.getBoundingClientRect();
@@ -1416,10 +1472,28 @@
       phoneAperture.style.setProperty("--spec-y", `${y.toFixed(1)}%`);
     }, { passive: true });
   }
+  manageticTagBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.mfocus || "";
+      const next = phoneAperture && phoneAperture.getAttribute("data-focus") === target ? "" : target;
+      if (phoneAperture) {
+        if (next) phoneAperture.setAttribute("data-focus", next);
+        else phoneAperture.removeAttribute("data-focus");
+      }
+      manageticTagBtns.forEach((b) => {
+        const active = b.dataset.mfocus === next;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      playSound("tick");
+    });
+  });
 
-  // 02: Vortex live interactive literals + Run button
+  // 02: Vortex live interactive literals, operators & Run button
   const vxA = document.getElementById("vx-a");
+  const vxOp1 = document.getElementById("vx-op1");
   const vxB = document.getElementById("vx-b");
+  const vxOp2 = document.getElementById("vx-op2");
   const vxC = document.getElementById("vx-c");
   const vxName = document.getElementById("vx-name");
   const runVxBtn = document.getElementById("run-vx");
@@ -1430,9 +1504,11 @@
     a: [10, 42, 7, 100],
     b: [20, 15, 8, 30],
     c: [3, 2, 4, 5],
+    op1: ["+", "-"],
+    op2: ["*", "+"],
     name: ["Vortex", "Rust", "Oslo", "hoyem.dev"]
   };
-  const vxState = { a: 0, b: 0, c: 0, name: 0 };
+  const vxState = { a: 0, op1: 0, b: 0, op2: 0, c: 0, name: 0 };
   let vxTimers = [];
 
   function flashVortexPipeline(doneCb) {
@@ -1458,9 +1534,13 @@
       const a = vxCycles.a[vxState.a];
       const b = vxCycles.b[vxState.b];
       const c = vxCycles.c[vxState.c];
+      const op1 = vxCycles.op1[vxState.op1];
+      const op2 = vxCycles.op2[vxState.op2];
       const nm = vxCycles.name[vxState.name];
-      const sum = a + b * c;
-      vxResult.textContent = `${sum}\n${nm}`;
+      const right = op2 === "*" ? b * c : b + c;
+      const sum = op1 === "+" ? a + right : a - right;
+      const expr = op2 === "*" ? `${a} ${op1} (${b} * ${c})` : `${a} ${op1} ${b} + ${c}`;
+      vxResult.textContent = `${sum}  // ${expr}\n${nm}`;
       playSound("confirm");
       if (animate && !motionPaused && !reducedQuery.matches && vxResult.animate) {
         vxResult.animate([{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }], { duration: 200 });
@@ -1475,9 +1555,19 @@
     vxA.textContent = String(vxCycles.a[vxState.a]);
     evalVortex(true);
   });
+  if (vxOp1) vxOp1.addEventListener("click", () => {
+    vxState.op1 = (vxState.op1 + 1) % vxCycles.op1.length;
+    vxOp1.textContent = vxCycles.op1[vxState.op1];
+    evalVortex(true);
+  });
   if (vxB) vxB.addEventListener("click", () => {
     vxState.b = (vxState.b + 1) % vxCycles.b.length;
     vxB.textContent = String(vxCycles.b[vxState.b]);
+    evalVortex(true);
+  });
+  if (vxOp2) vxOp2.addEventListener("click", () => {
+    vxState.op2 = (vxState.op2 + 1) % vxCycles.op2.length;
+    vxOp2.textContent = vxCycles.op2[vxState.op2];
     evalVortex(true);
   });
   if (vxC) vxC.addEventListener("click", () => {
@@ -1491,7 +1581,39 @@
     evalVortex(true);
   });
 
-  // 03: Zero IDE theme switcher synced to exhibition spotlight
+  // Zero IDE Lightbox Inspector
+  const lightboxEl = document.getElementById("media-lightbox");
+  const lightboxCloseBtn = document.getElementById("lightbox-close");
+  const zeroZoomBtn = document.getElementById("zero-zoom-btn");
+  let lightboxReturnFocus = null;
+
+  function openLightbox(triggerEl) {
+    if (!lightboxEl) return;
+    lightboxReturnFocus = triggerEl || document.activeElement;
+    lightboxEl.hidden = false;
+    document.body.classList.add("cmd-open");
+    if (lenis) lenis.stop();
+    playSound("tick");
+    if (hasGsap && !motionPaused && !reducedQuery.matches) {
+      const panel = lightboxEl.querySelector(".lightbox-panel");
+      if (panel) window.gsap.fromTo(panel, { scale: 0.94, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.28, ease: "power3.out" });
+    }
+    if (lightboxCloseBtn) lightboxCloseBtn.focus();
+  }
+
+  function closeLightbox() {
+    if (!lightboxEl || lightboxEl.hidden) return;
+    lightboxEl.hidden = true;
+    document.body.classList.remove("cmd-open");
+    if (lenis && !motionPaused) lenis.start();
+    if (lightboxReturnFocus && typeof lightboxReturnFocus.focus === "function") lightboxReturnFocus.focus();
+  }
+
+  if (zeroZoomBtn) zeroZoomBtn.addEventListener("click", () => openLightbox(zeroZoomBtn));
+  if (lightboxCloseBtn) lightboxCloseBtn.addEventListener("click", closeLightbox);
+  document.querySelectorAll("[data-close-lightbox]").forEach((el) => el.addEventListener("click", closeLightbox));
+
+  // 03: Zero IDE theme switcher synced to exhibition spotlight & swatches
   const zeroThemeMap = {
     ember:  { accent: "#d9a166", badge: "EMBER",  spot: "rgba(217, 161, 102, 0.28)" },
     ink:    { accent: "#8ea0d6", badge: "INK",    spot: "rgba(116, 138, 224, 0.28)" },
@@ -1545,23 +1667,43 @@
   }, { passive: true });
   if (zeroThemeBtns[0]) positionZeroThumb(zeroThemeBtns[0]);
 
-  // 04: gESP Zero live OLED oscilloscope (pauses when offscreen)
+  // 04: gESP Zero live OLED oscilloscope with interactive inspection crosshair (pauses when offscreen)
   const oledChannels = {
-    cpu: { text: "CPU 38 %", fill: 0.38, freq: 2.2, amp: 12, base: 0.56 },
-    gpu: { text: "GPU 42 %", fill: 0.42, freq: 3.6, amp: 15, base: 0.48 },
-    ram: { text: "RAM 8,8 / 32 GB", fill: 0.275, freq: 0.9, amp: 4, base: 0.66 }
+    cpu: { text: "CPU 38 %", unit: "%", maxVal: 100, fill: 0.38, freq: 2.2, amp: 12, base: 0.56 },
+    gpu: { text: "GPU 42 %", unit: "%", maxVal: 100, fill: 0.42, freq: 3.6, amp: 15, base: 0.48 },
+    ram: { text: "RAM 8,8 / 32 GB", unit: "GB", maxVal: 32, fill: 0.275, freq: 0.9, amp: 4, base: 0.66 }
   };
   let activeOledChannel = "cpu";
   let oledVisible = false;
+  let oledHoverX = null;
   const oledReadout = document.getElementById("oled-readout");
   const oledMeterFill = document.getElementById("oled-meter-fill");
   const oledScopeEl = document.getElementById("oled-scope");
   const oledScopeCtx = oledScopeEl ? oledScopeEl.getContext("2d") : null;
+  const hwFrameEl = document.querySelector(".hw-frame");
 
   if (oledScopeEl && "IntersectionObserver" in window) {
     new IntersectionObserver((entries) => {
       oledVisible = Boolean(entries[0] && entries[0].isIntersecting);
     }, { threshold: 0.05 }).observe(oledScopeEl);
+  }
+
+  if (oledScopeEl && finePointer.matches) {
+    oledScopeEl.addEventListener("pointermove", (e) => {
+      const r = oledScopeEl.getBoundingClientRect();
+      oledHoverX = Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width)));
+      drawOledScope();
+    }, { passive: true });
+    oledScopeEl.addEventListener("pointerleave", () => {
+      oledHoverX = null;
+      drawOledScope();
+    });
+  }
+
+  function oledYAt(nx, cfg, h) {
+    const t = nx * Math.PI * 2 * cfg.freq + shaderTime * 2.4;
+    const y = h * cfg.base + Math.sin(t) * cfg.amp + Math.cos(t * 2.3 + 0.7) * (cfg.amp * 0.34);
+    return Math.max(4, Math.min(h - 4, y));
   }
 
   function drawOledScope() {
@@ -1583,16 +1725,13 @@
     }
     oledScopeCtx.stroke();
 
-    // Soft phosphor outer bloom stroke + crisp inner trace
     const drawWave = (stroke, lw) => {
       oledScopeCtx.strokeStyle = stroke;
       oledScopeCtx.lineWidth = lw;
       oledScopeCtx.beginPath();
       let lastY = h * cfg.base;
       for (let x = 0; x <= w - 12; x += 5) {
-        const t = (x / w) * Math.PI * 2 * cfg.freq + shaderTime * 2.4;
-        const y = h * cfg.base + Math.sin(t) * cfg.amp + Math.cos(t * 2.3 + 0.7) * (cfg.amp * 0.34);
-        const cy = Math.max(4, Math.min(h - 4, y));
+        const cy = oledYAt(x / w, cfg, h);
         lastY = cy;
         if (x === 0) oledScopeCtx.moveTo(x, cy);
         else oledScopeCtx.lineTo(x, cy);
@@ -1603,6 +1742,32 @@
 
     drawWave("rgba(56, 242, 255, 0.22)", 5);
     const tipY = drawWave("#38f2ff", 2);
+
+    // Interactive inspection crosshair & live sample readout
+    if (oledHoverX !== null) {
+      const ix = Math.max(6, Math.min(w - 16, oledHoverX * w));
+      const iy = oledYAt(ix / w, cfg, h);
+      const norm = 1 - (iy - 4) / Math.max(1, h - 8);
+      const sampleVal = cfg.unit === "GB"
+        ? `${(norm * cfg.maxVal * 0.55).toFixed(1)} GB`
+        : `${Math.round(norm * cfg.maxVal)} %`;
+
+      oledScopeCtx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+      oledScopeCtx.lineWidth = 1;
+      oledScopeCtx.beginPath();
+      oledScopeCtx.moveTo(ix, 0);
+      oledScopeCtx.lineTo(ix, h);
+      oledScopeCtx.stroke();
+
+      oledScopeCtx.fillStyle = "#ffffff";
+      oledScopeCtx.beginPath();
+      oledScopeCtx.arc(ix, iy, 3.2, 0, Math.PI * 2);
+      oledScopeCtx.fill();
+
+      oledScopeCtx.font = "600 10px 'JetBrains Mono Variable', monospace";
+      const labelX = ix > w - 68 ? ix - 44 : ix + 6;
+      oledScopeCtx.fillText(sampleVal, labelX, 11);
+    }
 
     // Live vertical level bar at right edge
     oledScopeCtx.fillStyle = "rgba(56, 242, 255, 0.35)";
@@ -1625,6 +1790,12 @@
       });
       oledReadout.textContent = cfg.text;
       if (oledMeterFill) oledMeterFill.style.transform = `scaleX(${cfg.fill})`;
+      if (hwFrameEl) {
+        hwFrameEl.classList.remove("is-pulsing");
+        void hwFrameEl.offsetWidth;
+        hwFrameEl.classList.add("is-pulsing");
+        window.setTimeout(() => hwFrameEl.classList.remove("is-pulsing"), 280);
+      }
       playSound("tick");
       drawOledScope();
     });
@@ -1719,6 +1890,30 @@
     playSound("pop");
   }
 
+  function pokeBlob() {
+    if (!blobEl) return;
+    blobEl.classList.add("is-blinking");
+    window.setTimeout(() => blobEl.classList.remove("is-blinking"), 180);
+    if (hasGsap && !motionPaused && !reducedQuery.matches) {
+      window.gsap.fromTo(blobEl,
+        { scaleX: 1.26, scaleY: 0.74 },
+        { scaleX: 1, scaleY: 1, duration: 0.72, ease: "elastic.out(1.1, 0.34)", clearProps: "transform" }
+      );
+    }
+    spawnBlobSparks();
+    playSound("pop");
+  }
+
+  if (blobEl) {
+    blobEl.addEventListener("click", pokeBlob);
+    blobEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        pokeBlob();
+      }
+    });
+  }
+
   if (rollBtn && blobSlide) {
     rollBtn.addEventListener("click", () => {
       if (rollBtn.getAttribute("aria-disabled") === "true") return;
@@ -1800,6 +1995,11 @@
       el.textContent = formatCineCount(target, dec, sep, suffix);
       el.classList.remove("is-rolling");
       el.style.transform = "";
+      if (!motionPaused && !reducedQuery.matches) {
+        el.classList.remove("is-locked");
+        void el.offsetWidth;
+        el.classList.add("is-locked");
+      }
     });
     const meter = scene.querySelector(".stat-meter-fill");
     if (meter) meter.style.transform = "scaleX(1)";
@@ -1995,12 +2195,20 @@
     drawToybox();
   }, { passive: true });
 
+  const toyHintEl = document.getElementById("toybox-hint");
+  function hideToyHint() {
+    if (toyHintEl && !toyHintEl.classList.contains("is-hidden")) {
+      toyHintEl.classList.add("is-hidden");
+    }
+  }
+
   if (toyCanvas) {
     toyCanvas.addEventListener("pointermove", (e) => {
       const r = toyCanvas.getBoundingClientRect();
       toyMX = Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width)));
       toyMY = Math.max(0, Math.min(1, (e.clientY - r.top) / Math.max(1, r.height)));
       toyHover = true;
+      hideToyHint();
     }, { passive: true });
 
     toyCanvas.addEventListener("pointerleave", () => {
@@ -2008,6 +2216,7 @@
     });
 
     toyCanvas.addEventListener("pointerdown", () => {
+      hideToyHint();
       toyRipples.push({ x: toyMX, y: toyMY, born: shaderTime });
       if (toyRipples.length > 4) toyRipples.shift();
       if (toyMode === "swarm") {
@@ -2082,11 +2291,13 @@
         }
       }
 
-      // Silk ribbon trail
+      // Silk ribbon trail + additive bloom core
       if (n.trail.length > 1) {
+        toyCtx.save();
+        toyCtx.globalCompositeOperation = "lighter";
         toyCtx.strokeStyle = n.col;
-        toyCtx.globalAlpha = 0.42;
-        toyCtx.lineWidth = n.r * 0.85;
+        toyCtx.globalAlpha = 0.44;
+        toyCtx.lineWidth = n.r * 0.9;
         toyCtx.lineCap = "round";
         toyCtx.beginPath();
         toyCtx.moveTo(n.trail[0].x * w, n.trail[0].y * h);
@@ -2094,13 +2305,16 @@
           toyCtx.lineTo(n.trail[k].x * w, n.trail[k].y * h);
         }
         toyCtx.stroke();
-        toyCtx.globalAlpha = 1;
+        toyCtx.restore();
       }
 
+      toyCtx.save();
+      toyCtx.globalCompositeOperation = "lighter";
       toyCtx.fillStyle = n.col;
       toyCtx.beginPath();
       toyCtx.arc(px, py, n.r, 0, Math.PI * 2);
       toyCtx.fill();
+      toyCtx.restore();
     }
 
     // Shockwave rings from pointer clicks
@@ -2123,6 +2337,8 @@
     const mx = toyHover ? toyMX : 0.5 + Math.cos(shaderTime * 0.4) * 0.18;
     const my = toyHover ? toyMY : 0.5 + Math.sin(shaderTime * 0.5) * 0.16;
 
+    toyCtx.save();
+    toyCtx.globalCompositeOperation = "lighter";
     toyCtx.lineCap = "round";
     for (let i = 0; i < flowParticles.length; i++) {
       const fp = flowParticles[i];
@@ -2155,14 +2371,14 @@
 
       const fade = Math.sin((fp.life / fp.maxLife) * Math.PI);
       toyCtx.strokeStyle = fp.col;
-      toyCtx.globalAlpha = 0.35 + fade * 0.55;
-      toyCtx.lineWidth = 1.4 + fade * 1.1;
+      toyCtx.globalAlpha = 0.28 + fade * 0.52;
+      toyCtx.lineWidth = 1.3 + fade * 1.1;
       toyCtx.beginPath();
       toyCtx.moveTo(fp.px * w, fp.py * h);
       toyCtx.lineTo(fp.x * w, fp.y * h);
       toyCtx.stroke();
     }
-    toyCtx.globalAlpha = 1;
+    toyCtx.restore();
   }
 
   function drawTopo(w, h) {
@@ -2445,20 +2661,70 @@
     }, { passive: true });
   }
 
-  document.querySelectorAll(".motif-voxels span").forEach((cell) => {
-    cell.addEventListener("mouseenter", () => {
-      if (finePointer.matches) playSound("tick");
+  document.querySelectorAll("[data-jump-project]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.jumpProject || 0);
+      jumpToProjectIndex(idx);
     });
   });
 
+  const minecraftVoxels = Array.from(document.querySelectorAll(".motif-voxels span"));
+  minecraftVoxels.forEach((cell, idx) => {
+    cell.addEventListener("mouseenter", () => {
+      if (finePointer.matches) playSound("tick");
+    });
+    cell.addEventListener("click", () => {
+      const r0 = Math.floor(idx / 4);
+      const c0 = idx % 4;
+      playSound("pop");
+      minecraftVoxels.forEach((nCell, nIdx) => {
+        const dist = Math.abs(Math.floor(nIdx / 4) - r0) + Math.abs((nIdx % 4) - c0);
+        window.setTimeout(() => {
+          nCell.classList.add("is-pulse");
+          window.setTimeout(() => nCell.classList.remove("is-pulse"), 260);
+        }, dist * 65);
+      });
+    });
+  });
+
+  const ytScrubberBox = document.querySelector(".yt-scrubber");
+  const ytFillEl = document.getElementById("yt-scrubber-fill");
+  const ytTimeEl = document.getElementById("yt-timecode");
+  if (ytScrubberBox && ytFillEl) {
+    let ytScrubbing = false;
+    function setYtRatio(clientX) {
+      const r = ytScrubberBox.getBoundingClientRect();
+      const p = Math.max(0.05, Math.min(1, (clientX - r.left) / Math.max(1, r.width)));
+      ytFillEl.style.transform = `scaleX(${p.toFixed(4)})`;
+      if (ytTimeEl) {
+        const secs = Math.round(p * 60);
+        ytTimeEl.textContent = secs >= 60 ? "01:00" : `00:${String(secs).padStart(2, "0")}`;
+      }
+    }
+    ytScrubberBox.addEventListener("pointerdown", (e) => {
+      ytScrubbing = true;
+      try { ytScrubberBox.setPointerCapture(e.pointerId); } catch {}
+      setYtRatio(e.clientX);
+      playSound("tick");
+    });
+    ytScrubberBox.addEventListener("pointermove", (e) => {
+      if (ytScrubbing) setYtRatio(e.clientX);
+    });
+    ytScrubberBox.addEventListener("pointerup", () => { ytScrubbing = false; });
+    ytScrubberBox.addEventListener("pointercancel", () => { ytScrubbing = false; });
+  }
+
   const pyEchoBtn = document.getElementById("py-echo");
   if (pyEchoBtn) {
-    let pyAltActive = false;
+    const pyLines = [
+      pyEchoBtn.getAttribute("data-py-full") || ">>> alder = 9",
+      pyEchoBtn.getAttribute("data-py-2") || ">>> år_med_koding = 10",
+      pyEchoBtn.getAttribute("data-py-3") || ">>> by = \"Oslo\""
+    ];
+    let pyIdx = 0;
     pyEchoBtn.addEventListener("click", () => {
-      pyAltActive = !pyAltActive;
-      const fullTxt = pyEchoBtn.getAttribute("data-py-full") || ">>> alder = 9";
-      const altTxt = pyEchoBtn.getAttribute("data-py-alt") || ">>> koding_år = 10";
-      pyEchoBtn.textContent = pyAltActive ? altTxt : fullTxt;
+      pyIdx = (pyIdx + 1) % pyLines.length;
+      pyEchoBtn.textContent = pyLines[pyIdx];
       playSound("tick");
       if (pyEchoBtn.animate && !motionPaused && !reducedQuery.matches) {
         pyEchoBtn.animate([{ opacity: 0.4, transform: "translateY(3px)" }, { opacity: 1, transform: "none" }], { duration: 180 });
@@ -2535,6 +2801,7 @@
      11. Main Unified Animation Loop (WebGL + Canvases + Ribbon + Spring Cursor)
      -------------------------------------------------------------------------- */
   const ribbonTrack = document.getElementById("kinetic-ribbon-track");
+  const factsTriptych = document.querySelector(".facts-triptych");
   let ribbonPos = 0;
 
   let cursorShown = false;
@@ -2555,11 +2822,17 @@
 
     if (!motionPaused) {
       shaderTime += dt;
+      if (heroImpulse < 10.0) heroImpulse += dt;
       stepStickerPhysics();
       if (portalVisible) drawBgShader();
       if (aboutVisible) drawAboutAmbient();
       if (oledVisible) drawOledScope();
       if (toyVisible) drawToybox();
+
+      if (factsTriptych && window.innerWidth > 960) {
+        const skewDeg = Math.abs(scrollVelocity) > 0.05 ? Math.max(-1.4, Math.min(1.4, scrollVelocity * 0.045)) : 0;
+        factsTriptych.style.setProperty("--scroll-skew", `${skewDeg.toFixed(3)}deg`);
+      }
 
       if (ribbonTrack) {
         const velBoost = Math.max(-0.025, Math.min(0.035, scrollVelocity * 0.0018));
@@ -2608,6 +2881,7 @@
       lockAllStatCounters();
       document.querySelectorAll(".scrub-word").forEach((w) => { w.style.opacity = "1"; });
       statSceneEls.forEach((s) => { s.style.transform = ""; s.style.filter = ""; s.style.borderRadius = ""; });
+      if (factsTriptych) factsTriptych.style.setProperty("--scroll-skew", "0deg");
       drawBgShader();
       drawAboutAmbient();
       drawOledScope();
@@ -2725,6 +2999,7 @@
   const copyBtn = document.getElementById("copy-email");
   const copyLabel = document.getElementById("copy-email-label");
   const copyRipple = document.getElementById("copy-ripple");
+  const contactSonar = document.getElementById("contact-sonar");
   const copyFeedback = document.getElementById("copy-feedback");
   let copyTimer = 0;
 
@@ -2738,6 +3013,11 @@
         copyRipple.classList.remove("is-bursting");
         void copyRipple.offsetWidth;
         copyRipple.classList.add("is-bursting");
+      }
+      if (contactSonar && !motionPaused && !reducedQuery.matches) {
+        contactSonar.classList.remove("is-ringing");
+        void contactSonar.offsetWidth;
+        contactSonar.classList.add("is-ringing");
       }
       if (copyLabel) copyLabel.textContent = "✓ Kopiert";
       if (copyFeedback) copyFeedback.textContent = "E-posten er kopiert.";
@@ -2847,6 +3127,9 @@
       { label: "Gå til Om meg", hint: "CV & tidslinje", action: () => scrollToTarget("#om-meg") },
       { label: "Gå til Bonus", hint: "Statistikker", action: () => scrollToTarget("#bonus") },
       { label: "Gå til Kontakt", hint: "contact@hoyem.dev", action: () => scrollToTarget("#kontakt") },
+      { label: "Kjør Vortex-eksempel", hint: "Vortex", action: () => { jumpToProjectIndex(1, "#vortex"); evalVortex(true); } },
+      { label: "Trill ny Blobdle", hint: "Blobdle", action: () => { jumpToProjectIndex(4, "#blobdle"); window.setTimeout(() => { if (rollBtn) rollBtn.click(); }, 350); } },
+      { label: "Nytt lekegrind-frø", hint: "Prosedyrell", action: () => { scrollToTarget(".toybox-section"); mutateToySeed(); } },
       { label: "Kopier e-post", hint: "contact@hoyem.dev", action: () => copyEmail() },
       { label: motionPaused ? "Skru på bevegelse" : "Skru av bevegelse", hint: "Tilpass", action: () => setMotionPaused(!motionPaused) },
       { label: soundEnabled ? "Skru av lyd" : "Skru på lyd", hint: "Taktil lyd", action: () => setSoundEnabled(!soundEnabled) },
@@ -2962,11 +3245,12 @@
       if (cmdDialog && cmdDialog.hidden) openPalette(document.activeElement);
       else closePalette();
     } else if (e.key === "Escape") {
-      if (cmdDialog && !cmdDialog.hidden) closePalette();
+      if (lightboxEl && !lightboxEl.hidden) closeLightbox();
+      else if (cmdDialog && !cmdDialog.hidden) closePalette();
       else if (mobileDrawer && !mobileDrawer.hidden) closeMobileDrawer(true);
     } else if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && galleryEl && galleryMode === "focus") {
       const tag = document.activeElement ? document.activeElement.tagName : "";
-      const blocked = tag === "INPUT" || tag === "TEXTAREA" || (cmdDialog && !cmdDialog.hidden) || (mobileDrawer && !mobileDrawer.hidden);
+      const blocked = tag === "INPUT" || tag === "TEXTAREA" || (lightboxEl && !lightboxEl.hidden) || (cmdDialog && !cmdDialog.hidden) || (mobileDrawer && !mobileDrawer.hidden);
       if (blocked) return;
       const gr = galleryEl.getBoundingClientRect();
       if (gr.top <= window.innerHeight * 0.5 && gr.bottom >= window.innerHeight * 0.4) {

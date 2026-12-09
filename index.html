@@ -72,6 +72,30 @@
     <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress-fill"></span></div>
   </header>
 
+  <!-- ULTRA-MINIMAL ADAPTIV KAPITTELLINJE (Desktop ≥ 1180px) -->
+  <nav class="chapter-rail" id="chapter-rail" aria-label="Kapitler" data-surface="dark">
+    <a class="rail-item is-active" href="#top" data-rail-nav="top">
+      <span class="rail-label">Topp</span>
+      <span class="rail-tick" aria-hidden="true"></span>
+    </a>
+    <a class="rail-item" href="#prosjekter" data-rail-nav="prosjekter">
+      <span class="rail-label">Prosjekter</span>
+      <span class="rail-tick" aria-hidden="true"></span>
+    </a>
+    <a class="rail-item" href="#om-meg" data-rail-nav="om-meg">
+      <span class="rail-label">Om meg</span>
+      <span class="rail-tick" aria-hidden="true"></span>
+    </a>
+    <a class="rail-item" href="#bonus" data-rail-nav="bonus">
+      <span class="rail-label">Bonus</span>
+      <span class="rail-tick" aria-hidden="true"></span>
+    </a>
+    <a class="rail-item" href="#kontakt" data-rail-nav="kontakt">
+      <span class="rail-label">Kontakt</span>
+      <span class="rail-tick" aria-hidden="true"></span>
+    </a>
+  </nav>
+
   <main id="main">
     <!-- 01 / HERO — FULLSKJERMS 3D-ROM + MONUMENTAL TYPOGRAFI -->
     <section id="hero" class="hero" aria-labelledby="hero-title">
@@ -170,7 +194,7 @@
       <!-- Perspektivgulv + dynamisk prosjektsøkelys -->
       <div class="gallery-stage-bg" aria-hidden="true">
         <div class="gallery-spotlight" id="gallery-spotlight"></div>
-        <div class="gallery-grid-floor"></div>
+        <div class="gallery-grid-floor" id="gallery-grid-floor"></div>
       </div>
 
       <!-- Minimalistisk HUD: Teller · 41-streks Presisjonslinjal · Fokus/Oversikt -->
@@ -228,11 +252,11 @@
                 <h3 id="managetic-title">Managetic</h3>
                 <p class="slide-lead">Vakter, timer og lagchat samlet ett sted.</p>
                 <p class="slide-sub">Jeg jobbet i butikk og begynte å lage programvare for vakter.</p>
-                <ul class="managetic-tags" aria-label="Funksjoner i Managetic">
-                  <li>Vakter</li>
-                  <li>Timer</li>
-                  <li>Lagchat</li>
-                </ul>
+                <div class="managetic-tags" role="group" aria-label="Fremhev funksjoner i Managetic">
+                  <button type="button" class="m-tag-btn" data-mfocus="vakter" aria-pressed="false">Vakter</button>
+                  <button type="button" class="m-tag-btn" data-mfocus="timer" aria-pressed="false">Timer</button>
+                  <button type="button" class="m-tag-btn" data-mfocus="lagchat" aria-pressed="false">Lagchat</button>
+                </div>
                 <div class="slide-actions">
                   <a class="cta-solid" href="https://managetic.app" target="_blank" rel="noopener noreferrer" data-magnetic data-cursor="BESØK">
                     <span class="cta-roll" data-text="Besøk managetic.app">Besøk managetic.app</span>
@@ -246,6 +270,7 @@
                 <div class="phone-plinth" aria-hidden="true"></div>
                 <div class="aperture-frame phone-aperture">
                   <div class="phone-sheen" aria-hidden="true"></div>
+                  <div class="phone-focus-bracket" id="phone-focus-bracket" aria-hidden="true"></div>
                   <img class="slide-phone" src="media/portfolio/managetic-iphone.webp" alt="Managetics vaktoversikt på en iPhone." width="720" height="1080">
                 </div>
               </div>
@@ -284,7 +309,7 @@
                       <span>03</span>
                       <span>04</span>
                     </div>
-                    <pre class="vx-code"><code id="vx-code"><b>dvar</b> x: <button type="button" class="vx-tok" id="vx-a" title="Bytt verdi">10</button> + <button type="button" class="vx-tok" id="vx-b" title="Bytt verdi">20</button> * <button type="button" class="vx-tok" id="vx-c" title="Bytt verdi">3</button>
+                    <pre class="vx-code"><code id="vx-code"><b>dvar</b> x: <button type="button" class="vx-tok" id="vx-a" title="Bytt verdi">10</button> <button type="button" class="vx-tok vx-op" id="vx-op1" title="Bytt operator">+</button> <button type="button" class="vx-tok" id="vx-b" title="Bytt verdi">20</button> <button type="button" class="vx-tok vx-op" id="vx-op2" title="Bytt operator">*</button> <button type="button" class="vx-tok" id="vx-c" title="Bytt verdi">3</button>
 <b>dcon</b> name: <button type="button" class="vx-tok vx-str" id="vx-name" title="Bytt streng">"Vortex"</button>
 <b>log</b> x
 <b>log</b> name</code></pre>
@@ -351,11 +376,15 @@
                   </div>
                   <div class="aperture-frame zero-aperture" id="zero-aperture">
                     <div class="zero-sheen" aria-hidden="true"></div>
+                    <button id="zero-zoom-btn" class="zero-zoom-btn" type="button" aria-label="Forstørr arbeidsområdet i Zero IDE" data-cursor="FORSTØRR">Forstørr ⤢</button>
                     <img src="media/portfolio/zero-palette.webp" alt="Zero IDEs kommandopalett med kommandoer for å bytte tema." width="1280" height="720" loading="lazy">
                   </div>
                   <figcaption class="zero-statusbar">
                     <span>Kommandopalett</span>
-                    <span id="zero-status-accent">Rust · TypeScript</span>
+                    <span class="zero-status-right">
+                      <span class="zero-swatches" id="zero-swatches" aria-hidden="true"><i></i><i></i><i></i></span>
+                      <span id="zero-status-accent">Rust · TypeScript</span>
+                    </span>
                   </figcaption>
                 </figure>
               </div>
@@ -440,7 +469,7 @@
               <div class="slide-visual blob-stage-box">
                 <div class="blob-glow-ring" aria-hidden="true"></div>
                 <div class="blob-sparks" id="blob-sparks" aria-hidden="true"></div>
-                <div id="blob-creature" class="blob" aria-hidden="true"><i></i><i></i></div>
+                <div id="blob-creature" class="blob" role="button" tabindex="0" aria-label="Pirk på blobben" data-cursor="PIRK"><i></i><i></i></div>
                 <p id="traits" class="blob-traits" aria-live="polite" aria-atomic="true">
                   <span>Jelly</span> · <span>Lilac</span> · <span>Soft glow</span>
                 </p>
@@ -589,11 +618,11 @@
               </li>
               <li>
                 <span class="tl-kicker">Produkt</span>
-                <span class="tl-text">Managetic</span>
+                <span class="tl-text">Managetic <button type="button" class="tl-jump" data-jump-project="0">Se case ↑</button></span>
               </li>
               <li class="tl-now">
                 <span class="tl-kicker">Nå</span>
-                <span class="tl-text">Søker lærlingplass</span>
+                <span class="tl-text">Søker lærlingplass <a class="tl-jump" href="#kontakt">Kontakt ↓</a></span>
               </li>
             </ol>
           </div>
@@ -785,7 +814,7 @@
 
             <div class="stat-python-right">
               <span class="stat-giant-unit">år gammel</span>
-              <button type="button" id="py-echo" class="py-echo-inline" data-py-full="&gt;&gt;&gt; alder = 9" data-py-alt="&gt;&gt;&gt; koding_år = 10" data-cursor="BYTT" aria-label="Bytt kodeeksempel">&gt;&gt;&gt; alder = 9</button>
+              <button type="button" id="py-echo" class="py-echo-inline" data-py-full="&gt;&gt;&gt; alder = 9" data-py-2="&gt;&gt;&gt; år_med_koding = 10" data-py-3="&gt;&gt;&gt; by = &quot;Oslo&quot;" data-cursor="BYTT" aria-label="Bytt kodeeksempel">&gt;&gt;&gt; alder = 9</button>
               <div class="stat-meter-track" aria-hidden="true"><span class="stat-meter-fill"></span></div>
             </div>
           </div>
@@ -819,6 +848,7 @@
         </div>
 
         <div class="toybox-frame" data-cursor="DRA">
+          <span class="toybox-hint" id="toybox-hint" aria-hidden="true">Dra for å påvirke · Klikk for impuls</span>
           <canvas id="bonus-shader" width="1120" height="420" aria-hidden="true"></canvas>
         </div>
       </article>
@@ -834,6 +864,7 @@
 
   <!-- 05 / ELEKTRISK KOBOLT KONTAKT-FINALE -->
   <footer id="kontakt" class="contact">
+    <span class="contact-sonar" id="contact-sonar" aria-hidden="true"></span>
     <svg class="contact-watermark" id="contact-watermark" viewBox="0 0 240 240" fill="none" aria-hidden="true">
       <g class="contact-watermark-inner" id="contact-watermark-inner">
         <circle cx="120" cy="120" r="82" stroke="currentColor" stroke-width="10" />
@@ -891,6 +922,20 @@
         <button id="drawer-motion-btn" class="drawer-pill-btn is-on" type="button">Bevegelse: på</button>
       </div>
       <a class="mobile-drawer-mail" href="mailto:contact@hoyem.dev">contact@hoyem.dev ↗</a>
+    </div>
+  </div>
+
+  <!-- LYSBOKS-INSPEKTØR (Zero IDE) -->
+  <div id="media-lightbox" class="media-lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" hidden>
+    <div class="lightbox-backdrop" data-close-lightbox></div>
+    <div class="lightbox-panel">
+      <div class="lightbox-head">
+        <span id="lightbox-title" class="lightbox-title">Zero IDE — Kommandopalett</span>
+        <button id="lightbox-close" class="tool-link" type="button" aria-label="Lukk forstørrelse">Lukk ✕</button>
+      </div>
+      <div class="lightbox-frame">
+        <img id="lightbox-img" src="media/portfolio/zero-palette.webp" alt="Zero IDEs kommandopalett med kommandoer for å bytte tema.">
+      </div>
     </div>
   </div>
 
