@@ -15,12 +15,12 @@
 </head>
 <body id="top">
   <a class="skip" href="#main">Hopp til innhold</a>
+  <div class="site-grain" aria-hidden="true"></div>
 
   <!-- 00 / Ø-BLENDEREN (Åpningssekvens ≤ 1.05s, hoppes over ved ?fast / redusert bevegelse) -->
   <div id="intro-curtain" class="intro-curtain" aria-hidden="true">
     <div class="curtain-stage">
       <div class="curtain-corner curtain-tl">GARD HØYEM</div>
-      <div class="curtain-corner curtain-tr">OSLO · 59.9°N</div>
 
       <div class="curtain-aperture" id="curtain-aperture">
         <svg class="curtain-glyph" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -29,7 +29,6 @@
         </svg>
       </div>
 
-      <div class="curtain-corner curtain-bl">UTVIKLER · 18 ÅR</div>
       <div class="curtain-counter">
         <span id="curtain-pct">000</span>
       </div>
@@ -49,6 +48,7 @@
         <a href="#om-meg" data-nav="om-meg">Om meg</a>
         <a href="#bonus" data-nav="bonus">Bonus</a>
         <a href="#kontakt" data-nav="kontakt">Kontakt</a>
+        <span class="mast-nav-indicator" id="mast-nav-indicator" aria-hidden="true"></span>
       </nav>
 
       <div class="mast-tools">
@@ -63,99 +63,105 @@
           <span class="tool-dot" aria-hidden="true"></span>
           <span class="motion-text">Bevegelse: på</span>
         </button>
+        <button id="mobile-menu-btn" class="tool-link mobile-menu-btn" type="button" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Åpne meny">
+          <span class="menu-bars" aria-hidden="true"><i></i><i></i></span>
+          <span class="menu-label">Meny</span>
+        </button>
       </div>
     </div>
+    <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress-fill"></span></div>
   </header>
 
   <main id="main">
-    <!-- 01 / HERO — ARKITEKTONISK MØRK FLATE + INNRAMMET WEBGL-PORTAL -->
+    <!-- 01 / HERO — FULLSKJERMS 3D-ROM + MONUMENTAL TYPOGRAFI -->
     <section id="hero" class="hero" aria-labelledby="hero-title">
-      <div class="hero-grid">
-        <div class="hero-editorial">
-          <div class="hero-meta-row">
-            <span class="hero-eyebrow">18 år · Oslo · søker lærlingplass som utvikler</span>
-            <span class="hero-coords" aria-hidden="true">OSLO · <time id="oslo-clock">59.91°N</time></span>
-          </div>
+      <!-- Sømløst 3D raymarchet Ø-rom i bakgrunnen (eneste WebGL-kontekst på siden) -->
+      <div class="hero-space" id="hero-portal" aria-hidden="true">
+        <canvas id="bg-shader"></canvas>
+      </div>
 
-          <div class="hero-title-stage" id="hero-title-stage">
-            <h1 id="hero-title" class="hero-headline" aria-label="Gard Høyem bygger ting.">
-              <span class="h-row">
-                <span class="h-mask"><span class="h-word">GARD</span></span>
-              </span>
-              <span class="h-row h-row-mid">
-                <span class="h-mask"><span class="h-word">HØYEM</span></span>
-              </span>
-              <span class="h-row h-row-bot">
-                <span class="h-mask"><span class="h-word h-word-outline">BYGGER</span></span>
-                <span class="h-mask"><span class="h-word h-word-serif">ting.</span></span>
-              </span>
-            </h1>
+      <div class="hero-stage">
+        <div class="hero-meta-row">
+          <span class="hero-eyebrow">18 år · Oslo · søker lærlingplass som utvikler</span>
+        </div>
 
-            <!-- Fysisk drabar & kastbar sticker -->
-            <button id="sticker-btn" class="sticker-badge" type="button" data-cursor="DRA">
-              <span class="sticker-star" aria-hidden="true">✦</span>
-              <span>Åpen for lærlingplass</span>
-            </button>
-          </div>
+        <div class="hero-title-stage" id="hero-title-stage">
+          <h1 id="hero-title" class="hero-headline" aria-label="Gard Høyem bygger ting.">
+            <span class="h-row">
+              <span class="h-mask"><span class="h-word">GARD</span></span>
+            </span>
+            <span class="h-row h-row-mid">
+              <span class="h-mask"><span class="h-word">HØYEM</span></span>
+            </span>
+            <span class="h-row h-row-bot">
+              <span class="h-mask"><span class="h-word h-word-outline">BYGGER</span></span>
+              <span class="h-mask"><span class="h-word h-word-serif">ting.</span></span>
+            </span>
+          </h1>
 
-          <div class="hero-foot">
-            <p class="hero-ingress">
-              Jeg har programmert i ti år: apper, spill, maskinvare og verktøyene til å lage dem. Nå leter jeg etter en lærlingplass som utvikler.
-            </p>
+          <!-- Fysisk drabar & kastbar sticker -->
+          <button id="sticker-btn" class="sticker-badge" type="button" data-cursor="DRA">
+            <span class="sticker-star" aria-hidden="true">✦</span>
+            <span>Åpen for lærlingplass</span>
+          </button>
+        </div>
 
+        <div class="hero-bottom-bar">
+          <p class="hero-ingress">
+            Jeg har programmert i ti år: apper, spill, maskinvare og verktøyene til å lage dem. Nå leter jeg etter en lærlingplass som utvikler.
+          </p>
+
+          <div class="hero-right-controls">
             <div class="hero-actions">
               <a class="cta-solid" href="#prosjekter" data-magnetic data-cursor="UTFORSK">
-                <span>Se prosjektene</span>
+                <span class="cta-roll" data-text="Se prosjektene">Se prosjektene</span>
                 <span class="cta-arrow" aria-hidden="true">↓</span>
               </a>
               <a class="cta-link" href="#kontakt" data-magnetic data-cursor="E-POST">
-                <span>Kontakt meg</span>
+                <span class="cta-roll" data-text="Kontakt meg">Kontakt meg</span>
                 <span aria-hidden="true">↗</span>
               </a>
             </div>
-          </div>
-        </div>
 
-        <!-- Innrammet Lusion-inspirert optisk WebGL-portal (eneste WebGL-kontekst på siden) -->
-        <div class="hero-portal-col">
-          <div class="hero-portal" id="hero-portal" data-cursor="SNURR">
-            <canvas id="bg-shader" aria-hidden="true"></canvas>
-            <div class="portal-grain" aria-hidden="true"></div>
-            <div class="portal-overlay">
-              <div class="portal-top">
-                <span class="portal-tag">3D RAYMARCH · GLSL</span>
-                <span class="portal-glyph" aria-hidden="true">Ø</span>
-              </div>
-              <div class="portal-bottom">
-                <span class="portal-note">Apper · Spill · Hardware · Verktøy</span>
-                <div class="px-switch" role="group" aria-label="Pikselstørrelse">
-                  <button type="button" class="px-btn is-active" data-px="0" aria-pressed="true">Glatt</button>
-                  <button type="button" class="px-btn" data-px="6" aria-pressed="false">6 px</button>
-                  <button type="button" class="px-btn" data-px="8" aria-pressed="false">8 px</button>
-                  <button type="button" class="px-btn" data-px="12" aria-pressed="false">12 px</button>
-                </div>
-              </div>
+            <div class="px-switch" role="group" aria-label="Pikselstørrelse">
+              <button type="button" class="px-btn is-active" data-px="0" aria-pressed="true">Glatt</button>
+              <button type="button" class="px-btn" data-px="6" aria-pressed="false">6 px</button>
+              <button type="button" class="px-btn" data-px="8" aria-pressed="false">8 px</button>
+              <button type="button" class="px-btn" data-px="12" aria-pressed="false">12 px</button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Hurtigfakta som stram arkitektonisk bunnlinje i Hero -->
-      <div id="fakta" class="facts-strip" aria-label="Hurtigfakta">
-        <dl class="facts-triptych">
-          <div class="fact-item">
-            <dt class="fact-num">10 år</dt>
-            <dd class="fact-label">med <em>koding</em></dd>
-          </div>
-          <div class="fact-item">
-            <dt class="fact-num">5</dt>
-            <dd class="fact-label">utvalgte <em>prosjekter</em></dd>
-          </div>
-          <div class="fact-item">
-            <dt class="fact-num">4+ år</dt>
-            <dd class="fact-label">på <em>Rema 1000</em></dd>
-          </div>
-        </dl>
+      <div class="hero-scroll-cue" id="hero-scroll-cue" aria-hidden="true"><span></span></div>
+    </section>
+
+    <!-- HURTIGFAKTA — KINETISK BÅND + INTERAKTIVT ARKITEKTURTRIPTYK -->
+    <section id="fakta" class="facts-band" aria-label="Hurtigfakta">
+      <div class="kinetic-ribbon" aria-hidden="true">
+        <div class="kinetic-ribbon-track" id="kinetic-ribbon-track">
+          <span>GARD HØYEM · OSLO · 18 · SØKER LÆRLINGPLASS SOM UTVIKLER · APPER · SPILL · HARDWARE ·</span>
+          <span>GARD HØYEM · OSLO · 18 · SØKER LÆRLINGPLASS SOM UTVIKLER · APPER · SPILL · HARDWARE ·</span>
+          <span>GARD HØYEM · OSLO · 18 · SØKER LÆRLINGPLASS SOM UTVIKLER · APPER · SPILL · HARDWARE ·</span>
+        </div>
+      </div>
+
+      <div class="facts-triptych">
+        <a class="fact-item" href="#om-meg" data-cursor="TIDSLINJE">
+          <span class="fact-idx" aria-hidden="true">01</span>
+          <span class="fact-num">10 år</span>
+          <span class="fact-label">med <em>koding</em></span>
+        </a>
+        <a class="fact-item" href="#prosjekter" data-cursor="PROSJEKTER">
+          <span class="fact-idx" aria-hidden="true">02</span>
+          <span class="fact-num">5</span>
+          <span class="fact-label">utvalgte <em>prosjekter</em></span>
+        </a>
+        <a class="fact-item" href="#om-meg" data-cursor="ERFARING">
+          <span class="fact-idx" aria-hidden="true">03</span>
+          <span class="fact-num">4+ år</span>
+          <span class="fact-label">på <em>Rema 1000</em></span>
+        </a>
       </div>
     </section>
 
@@ -171,11 +177,15 @@
       <div class="gallery-hud">
         <div class="gallery-hud-left">
           <h2 id="projects-heading" class="sr-only">Utvalgte prosjekter</h2>
-          <span class="gallery-counter" aria-live="polite">
-            <strong id="gallery-idx">01</strong>
-            <span class="counter-sep">/</span>
-            <span>05</span>
-          </span>
+          <div class="gallery-stepper">
+            <button id="gallery-prev" class="gallery-arrow" type="button" aria-label="Forrige prosjekt" data-cursor="FORRIGE">←</button>
+            <span class="gallery-counter" aria-live="polite">
+              <strong id="gallery-idx">01</strong>
+              <span class="counter-sep">/</span>
+              <span>05</span>
+            </span>
+            <button id="gallery-next" class="gallery-arrow" type="button" aria-label="Neste prosjekt" data-cursor="NESTE">→</button>
+          </div>
           <span id="gallery-active-name" class="gallery-active-name">Managetic</span>
         </div>
 
@@ -218,9 +228,14 @@
                 <h3 id="managetic-title">Managetic</h3>
                 <p class="slide-lead">Vakter, timer og lagchat samlet ett sted.</p>
                 <p class="slide-sub">Jeg jobbet i butikk og begynte å lage programvare for vakter.</p>
+                <ul class="managetic-tags" aria-label="Funksjoner i Managetic">
+                  <li>Vakter</li>
+                  <li>Timer</li>
+                  <li>Lagchat</li>
+                </ul>
                 <div class="slide-actions">
                   <a class="cta-solid" href="https://managetic.app" target="_blank" rel="noopener noreferrer" data-magnetic data-cursor="BESØK">
-                    <span>Besøk managetic.app</span>
+                    <span class="cta-roll" data-text="Besøk managetic.app">Besøk managetic.app</span>
                     <span aria-hidden="true">↗</span>
                     <span class="sr-only"> (åpner i ny fane)</span>
                   </a>
@@ -228,6 +243,7 @@
               </div>
 
               <div class="slide-visual" data-tilt>
+                <div class="phone-plinth" aria-hidden="true"></div>
                 <div class="aperture-frame phone-aperture">
                   <div class="phone-sheen" aria-hidden="true"></div>
                   <img class="slide-phone" src="media/portfolio/managetic-iphone.webp" alt="Managetics vaktoversikt på en iPhone." width="720" height="1080">
@@ -247,7 +263,6 @@
                 </div>
                 <h3 id="vortex-title">Vortex</h3>
                 <p class="slide-lead">Et programmeringsspråk jeg bygger i Rust.</p>
-                <p class="slide-sub">Klikk på verdiene i koden eller kjør eksempelet direkte.</p>
                 <div class="slide-actions">
                   <button id="run-vx" class="cta-solid" type="button" data-magnetic data-cursor="KJØR">
                     <span>Kjør eksempel</span>
@@ -260,12 +275,27 @@
                 <div class="vx-monolith">
                   <div class="vx-top">
                     <span>hello.vx</span>
-                    <span>Eksempeldata · klikk tallene</span>
+                    <span>Eksempeldata</span>
                   </div>
-                  <pre class="vx-code"><code id="vx-code"><b>dvar</b> x: <button type="button" class="vx-tok" id="vx-a" title="Bytt verdi">10</button> + <button type="button" class="vx-tok" id="vx-b" title="Bytt verdi">20</button> * <button type="button" class="vx-tok" id="vx-c" title="Bytt verdi">3</button>
+                  <div class="vx-code-grid">
+                    <div class="vx-lines" aria-hidden="true">
+                      <span>01</span>
+                      <span>02</span>
+                      <span>03</span>
+                      <span>04</span>
+                    </div>
+                    <pre class="vx-code"><code id="vx-code"><b>dvar</b> x: <button type="button" class="vx-tok" id="vx-a" title="Bytt verdi">10</button> + <button type="button" class="vx-tok" id="vx-b" title="Bytt verdi">20</button> * <button type="button" class="vx-tok" id="vx-c" title="Bytt verdi">3</button>
 <b>dcon</b> name: <button type="button" class="vx-tok vx-str" id="vx-name" title="Bytt streng">"Vortex"</button>
 <b>log</b> x
 <b>log</b> name</code></pre>
+                  </div>
+                  <div class="vx-pipeline" id="vx-pipeline" aria-hidden="true">
+                    <span class="vx-stage" data-stage="lex">LEXER</span>
+                    <span class="vx-pipe-arrow">→</span>
+                    <span class="vx-stage" data-stage="parse">PARSER</span>
+                    <span class="vx-pipe-arrow">→</span>
+                    <span class="vx-stage" data-stage="eval">EVAL</span>
+                  </div>
                   <div class="vx-bottom">
                     <span class="vx-prompt">stdout ›</span>
                     <output id="vx-result" class="vx-out" aria-live="polite">venter på kjøring …</output>
@@ -290,7 +320,8 @@
 
                 <div class="zero-theme-bar" role="group" aria-label="Forhåndsvis temafarger fra Zero IDE">
                   <span class="zero-bar-label">Tema</span>
-                  <div class="zero-theme-btns">
+                  <div class="zero-theme-btns" id="zero-theme-btns">
+                    <span class="zero-theme-thumb" id="zero-theme-thumb" aria-hidden="true"></span>
                     <button type="button" class="zero-theme-btn is-active" data-ztheme="ember" aria-pressed="true">Ember</button>
                     <button type="button" class="zero-theme-btn" data-ztheme="ink" aria-pressed="false">Ink</button>
                     <button type="button" class="zero-theme-btn" data-ztheme="marine" aria-pressed="false">Marine</button>
@@ -318,7 +349,8 @@
                     <span class="zero-win-title">Zero IDE — Kommandopalett</span>
                     <span id="zero-theme-chip" class="zero-win-badge">EMBER</span>
                   </div>
-                  <div class="aperture-frame zero-aperture">
+                  <div class="aperture-frame zero-aperture" id="zero-aperture">
+                    <div class="zero-sheen" aria-hidden="true"></div>
                     <img src="media/portfolio/zero-palette.webp" alt="Zero IDEs kommandopalett med kommandoer for å bytte tema." width="1280" height="720" loading="lazy">
                   </div>
                   <figcaption class="zero-statusbar">
@@ -373,15 +405,6 @@
                   <span class="hw-corner hw-bl" aria-hidden="true"></span>
                   <span class="hw-corner hw-br" aria-hidden="true"></span>
 
-                  <div class="hw-callout hw-callout-1" aria-hidden="true">
-                    <span class="hw-dot"></span>
-                    <span>ESP32 · 3D-print</span>
-                  </div>
-                  <div class="hw-callout hw-callout-2" aria-hidden="true">
-                    <span class="hw-dot"></span>
-                    <span>0.96″ OLED</span>
-                  </div>
-
                   <div class="aperture-frame device-aperture">
                     <img class="slide-device" src="media/portfolio/gesp-zero.webp" alt="Printet ESP32-kabinett på et skrivebord, med en USB-kabel og en liten OLED-skjerm i fronten." width="1199" height="1312" loading="lazy">
                   </div>
@@ -416,11 +439,12 @@
 
               <div class="slide-visual blob-stage-box">
                 <div class="blob-glow-ring" aria-hidden="true"></div>
+                <div class="blob-sparks" id="blob-sparks" aria-hidden="true"></div>
                 <div id="blob-creature" class="blob" aria-hidden="true"><i></i><i></i></div>
                 <p id="traits" class="blob-traits" aria-live="polite" aria-atomic="true">
                   <span>Jelly</span> · <span>Lilac</span> · <span>Soft glow</span>
                 </p>
-                <span id="blob-bounces" class="blob-bounces" aria-live="polite">0 trill</span>
+                <span id="blob-bounces" class="blob-bounces" aria-live="polite"></span>
               </div>
             </div>
           </article>
@@ -519,31 +543,34 @@
       </svg>
     </div>
 
-    <!-- 03 / OM MEG — LYS REDAKSJONELL FLATE (#f3f2ee) MED LEVENDE MAGNETISK PAPIRFELT -->
+    <!-- 03 / OM MEG — LYS REDAKSJONELL MAGASIN-SPREAD (#f3f2ee) MED MAGNETISK PAPIRFELT -->
     <section id="om-meg" class="about" aria-labelledby="about-heading">
       <canvas id="about-ambient" class="about-ambient" aria-hidden="true"></canvas>
-      <div class="about-grid">
-        <div class="about-left">
-          <span class="section-index">03 / BAKGRUNN</span>
+      <div class="about-shell">
+        <div class="about-masthead">
           <h2 id="about-heading" class="about-title" data-reveal>
             <span class="r-mask"><span class="r-word">Om</span></span>
             <span class="r-mask"><span class="r-word"><em>meg</em></span></span>
           </h2>
 
-          <div class="rema-note" id="rema-note">
-            <span class="rema-kicker">Erfaring · Rema 1000</span>
-            <strong class="rema-num">4+ år i butikk</strong>
-            <p>Jobben ledet meg til å bygge Managetic.</p>
-          </div>
-        </div>
-
-        <div class="about-right">
-          <p class="about-statement" data-word-scrub>
+          <p class="about-statement about-lead" data-word-scrub>
             Jeg er 18 år, bor i Oslo og har programmert i omtrent ti år. Det begynte med et ungdoms Python-kurs da jeg var ni. Siden har det blitt mods, spill, apper, en liten maskinvareenhet og et programmeringsspråk.
           </p>
-          <p class="about-statement about-statement-muted" data-word-scrub>
-            Jeg har jobbet i Rema 1000 i mer enn fire år, og det var der jeg begynte å lage programvare for vakter. Nå leter jeg etter en lærlingplass som utvikler.
-          </p>
+        </div>
+
+        <div class="about-lower">
+          <div class="about-lower-left">
+            <div class="rema-note" id="rema-note">
+              <span class="rema-sheen" aria-hidden="true"></span>
+              <span class="rema-kicker">Erfaring · Rema 1000</span>
+              <strong class="rema-num">4+ år i butikk</strong>
+              <p>Jobben ledet meg til å bygge Managetic.</p>
+            </div>
+
+            <p class="about-statement about-statement-muted" data-word-scrub>
+              Jeg har jobbet i Rema 1000 i mer enn fire år, og det var der jeg begynte å lage programvare for vakter. Nå leter jeg etter en lærlingplass som utvikler.
+            </p>
+          </div>
 
           <div class="timeline-stage" aria-label="Tidslinje">
             <div class="timeline-beam" aria-hidden="true"><span id="timeline-fill"></span></div>
@@ -583,56 +610,43 @@
 
     <!-- SJEKKPUNKT / ADVARSEL — ATMOSFÆRISK TERSKEL FØR BONUSNIVÅET -->
     <aside id="advarsel" class="checkpoint" aria-labelledby="checkpoint-title">
+      <div class="checkpoint-stripe checkpoint-stripe-top" aria-hidden="true"></div>
       <div class="checkpoint-aura" aria-hidden="true"></div>
-      <div class="checkpoint-top-bar">
-        <span>SJEKKPUNKT · CV → BONUSNIVÅ</span>
-        <span>5 FULLSKJERMS-KAPITLER NEDENFOR</span>
-        <span>PER DESEMBER 2026</span>
-      </div>
 
       <div class="checkpoint-stage">
-        <div class="checkpoint-seal-wrap">
-          <span class="checkpoint-stamp" aria-hidden="true">ADVARSEL</span>
+        <div class="checkpoint-left">
+          <div class="checkpoint-seal-wrap">
+            <span class="checkpoint-stamp" aria-hidden="true">ADVARSEL</span>
+          </div>
+
+          <h2 id="checkpoint-title" class="checkpoint-headline" data-reveal>
+            <span class="r-mask"><span class="r-word">Stopp</span></span>
+            <span class="r-mask"><span class="r-word"><em>et øyeblikk.</em></span></span>
+          </h2>
         </div>
 
-        <h2 id="checkpoint-title" class="checkpoint-headline" data-reveal>
-          <span class="r-mask"><span class="r-word">Stopp</span></span>
-          <span class="r-mask"><span class="r-word"><em>et øyeblikk.</em></span></span>
-        </h2>
+        <div class="checkpoint-right">
+          <p class="checkpoint-lead">
+            Du nærmer deg unødvendige, men <em>halvmoro</em> statistikker fra åra. Alt over her er CV. Alt under her er bonusnivå.
+          </p>
+          <p class="checkpoint-sub">
+            Du kan helt fint stoppe her og hoppe rett til e-posten — men det er faktisk ganske mange mods nedenfor.
+          </p>
 
-        <p class="checkpoint-lead">
-          Du nærmer deg unødvendige, men <em>halvmoro</em> statistikker fra åra. Alt over her er CV. Alt under her er bonusnivå.
-        </p>
-        <p class="checkpoint-sub">
-          Du kan helt fint snu her og hoppe rett til e-posten — men det er faktisk ganske mange mods som venter bak denne streken.
-        </p>
-
-        <div class="checkpoint-teaser" aria-hidden="true">
-          <span>01 · <b>?,?M+</b> FABRIKKBYGGING</span>
-          <span>02 · <b>??K+</b> SPILLERE</span>
-          <span>03 · <b>??K+</b> MODPACKS</span>
-          <span>04 · <b>???K+</b> YOUTUBE</span>
-          <span>05 · <b>? ÅR</b> STARTEN</span>
-        </div>
-
-        <div class="checkpoint-actions">
-          <a class="cta-solid cta-warning" href="#bonus" data-magnetic data-cursor="ÅPNE">
-            <span>Bryt forseglingen — vis tallene</span>
-            <span aria-hidden="true">↓</span>
-          </a>
-          <a class="cta-link" href="#kontakt" data-cursor="HOPP OVER">
-            <span>Nei takk, hopp rett til kontakt</span>
-            <span aria-hidden="true">↘</span>
-          </a>
+          <div class="checkpoint-actions">
+            <a class="cta-solid cta-warning" href="#bonus" data-magnetic data-cursor="ÅPNE">
+              <span class="cta-roll" data-text="Vis tallene">Vis tallene</span>
+              <span aria-hidden="true">↓</span>
+            </a>
+            <a class="cta-link" href="#kontakt" data-cursor="HOPP OVER">
+              <span class="cta-roll" data-text="Hopp til kontakt">Hopp til kontakt</span>
+              <span aria-hidden="true">↘</span>
+            </a>
+          </div>
         </div>
       </div>
 
-      <div class="checkpoint-rail" aria-hidden="true">
-        <div class="hazard-track" id="hazard-1">
-          <span>HER SLUTTER CV-EN · ALT UNDER ER BONUSNIVÅ · RULL NED PÅ EGET ANSVAR · GANSKE MANGE MODS NEDENFOR · </span>
-          <span>HER SLUTTER CV-EN · ALT UNDER ER BONUSNIVÅ · RULL NED PÅ EGET ANSVAR · GANSKE MANGE MODS NEDENFOR · </span>
-        </div>
-      </div>
+      <div class="checkpoint-stripe checkpoint-stripe-bot" aria-hidden="true"></div>
     </aside>
 
     <!-- 04 / BONUSNIVÅ — 5 CINEMATISKE FULLSKJERMS STATISTIKK-KAPITLER -->
@@ -641,36 +655,38 @@
 
       <div class="stat-stack">
 
-        <!-- 01 / SATISFACTORY-MODS — INDUSTRIAL AMBER / ORANGE -->
+        <!-- 01 / SATISFACTORY-MODS — ASYMMETRISK 2-DELT SPESIFIKASJONSPLAKAT -->
         <article class="stat-scene stat-scene-satisfactory" data-surface="orange" data-stat-scene="0" aria-labelledby="stat-t-1">
           <div class="stat-bg-motif motif-conveyor" aria-hidden="true">
             <span class="stat-ghost-echo">2,5M+</span>
           </div>
           <div class="stat-scene-top">
             <span class="stat-chapter-num">01 / 05</span>
-            <span class="stat-date">STATISTIKKER FRA ÅRA · PER DESEMBER 2026</span>
+            <span class="stat-date">Per desember 2026</span>
           </div>
 
-          <div class="stat-scene-center">
-            <h3 id="stat-t-1" class="stat-kicker">Satisfactory-mods</h3>
-            <div class="stat-hero-line">
-              <strong class="stat-giant" data-cine-count="2.5" data-cine-dec="1" data-cine-suffix="M+">2,5M+</strong>
-              <span class="stat-giant-unit">visninger</span>
+          <div class="stat-scene-center stat-split">
+            <div class="stat-split-primary">
+              <h3 id="stat-t-1" class="stat-kicker">Satisfactory-mods</h3>
+              <div class="stat-hero-line">
+                <strong class="stat-giant" data-cine-count="2.5" data-cine-dec="1" data-cine-suffix="M+">2,5M+</strong>
+                <span class="stat-giant-unit">visninger</span>
+              </div>
+              <div class="stat-meter-track" aria-hidden="true"><span class="stat-meter-fill"></span></div>
             </div>
-            <div class="stat-secondary-metric">
+
+            <div class="stat-secondary-metric stat-split-side">
               <span class="stat-sub-num" data-cine-count="6000" data-cine-sep=" " data-cine-suffix="+">6 000+</span>
               <span class="stat-sub-label">nedlastinger</span>
             </div>
-            <div class="stat-meter-track" aria-hidden="true"><span class="stat-meter-fill"></span></div>
           </div>
 
           <div class="stat-scene-foot">
             <p class="stat-caption">Sammenlagt på flere mods jeg har laget. Litt vel mye tid i fabrikkbyggeren.</p>
-            <span class="stat-scroll-cue" aria-hidden="true">Neste statistikk ↓</span>
           </div>
         </article>
 
-        <!-- 02 / ROBLOX — ELECTRIC ACID-LIME -->
+        <!-- 02 / ROBLOX — SENTRERT BRUTALISTISK PLAKAT -->
         <article class="stat-scene stat-scene-roblox" data-surface="lime" data-stat-scene="1" aria-labelledby="stat-t-2">
           <div class="stat-bg-motif motif-blocks" aria-hidden="true">
             <span class="stat-ghost-echo">20K+</span>
@@ -680,10 +696,9 @@
           </div>
           <div class="stat-scene-top">
             <span class="stat-chapter-num">02 / 05</span>
-            <span class="stat-date">STATISTIKKER FRA ÅRA · PER DESEMBER 2026</span>
           </div>
 
-          <div class="stat-scene-center">
+          <div class="stat-scene-center stat-center-brutal">
             <h3 id="stat-t-2" class="stat-kicker">Roblox</h3>
             <div class="stat-hero-line">
               <strong class="stat-giant" data-cine-count="20" data-cine-suffix="k+">20k+</strong>
@@ -694,11 +709,10 @@
 
           <div class="stat-scene-foot">
             <p class="stat-caption">Sammenlagt på flere spill gjennom årene.</p>
-            <span class="stat-scroll-cue" aria-hidden="true">Neste statistikk ↓</span>
           </div>
         </article>
 
-        <!-- 03 / MINECRAFT-MODPACKS — DEEP FOREST EMERALD -->
+        <!-- 03 / MINECRAFT-MODPACKS — VENSTRE VOXEL-SKULPTUR + HØYREFORSKJØVET TALL -->
         <article class="stat-scene stat-scene-minecraft" data-surface="emerald" data-stat-scene="2" aria-labelledby="stat-t-3">
           <div class="stat-bg-motif motif-voxels" aria-hidden="true">
             <span></span><span></span><span></span><span></span>
@@ -707,10 +721,9 @@
           </div>
           <div class="stat-scene-top">
             <span class="stat-chapter-num">03 / 05</span>
-            <span class="stat-date">STATISTIKKER FRA ÅRA · PER DESEMBER 2026</span>
           </div>
 
-          <div class="stat-scene-center">
+          <div class="stat-scene-center stat-right-aligned">
             <h3 id="stat-t-3" class="stat-kicker">Minecraft-modpacks</h3>
             <div class="stat-hero-line">
               <strong class="stat-giant" data-cine-count="16" data-cine-suffix="k+">16k+</strong>
@@ -721,28 +734,29 @@
 
           <div class="stat-scene-foot">
             <p class="stat-caption">Sammenlagt på flere modpacks. Det gikk noen helger med til testing.</p>
-            <span class="stat-scroll-cue" aria-hidden="true">Neste statistikk ↓</span>
           </div>
         </article>
 
-        <!-- 04 / YOUTUBE — CINEMA CRIMSON -->
+        <!-- 04 / YOUTUBE — WIDESCREEN KINORAMME -->
         <article class="stat-scene stat-scene-youtube" data-surface="crimson" data-stat-scene="3" aria-labelledby="stat-t-4">
+          <div class="stat-cinema-frame" aria-hidden="true"></div>
           <div class="stat-bg-motif motif-playhead" aria-hidden="true">
             <span class="stat-ghost-echo">100K+</span>
-            <span class="rec-pill"><i></i>REC · FLERE KANALER</span>
+            <span class="rec-pill"><i></i>REC</span>
           </div>
           <div class="stat-scene-top">
             <span class="stat-chapter-num">04 / 05</span>
-            <span class="stat-date">STATISTIKKER FRA ÅRA · PER DESEMBER 2026</span>
           </div>
 
-          <div class="stat-scene-center">
-            <h3 id="stat-t-4" class="stat-kicker">YouTube</h3>
-            <div class="stat-hero-line">
-              <strong class="stat-giant" data-cine-count="100" data-cine-suffix="k+">100k+</strong>
-              <span class="stat-giant-unit">visninger</span>
+          <div class="stat-scene-center stat-split stat-split-yt">
+            <div class="stat-split-primary">
+              <h3 id="stat-t-4" class="stat-kicker">YouTube</h3>
+              <div class="stat-hero-line">
+                <strong class="stat-giant" data-cine-count="100" data-cine-suffix="k+">100k+</strong>
+                <span class="stat-giant-unit">visninger</span>
+              </div>
             </div>
-            <div class="stat-secondary-metric">
+            <div class="stat-secondary-metric stat-split-side">
               <span class="stat-sub-num" data-cine-count="1" data-cine-suffix="K+">1K+</span>
               <span class="stat-sub-label">abonnenter</span>
             </div>
@@ -757,28 +771,27 @@
           </div>
         </article>
 
-        <!-- 05 / FØRSTE PYTHON-KURS — WARM EDITORIAL ALABASTER -->
+        <!-- 05 / FØRSTE PYTHON-KURS — MONUMENTAL ASYMMETRISK DUO -->
         <article class="stat-scene stat-scene-python" data-surface="light" data-stat-scene="4" aria-labelledby="stat-t-5">
-          <div class="stat-bg-motif motif-python" aria-hidden="true">
-            <span id="py-echo" class="py-echo" data-py-full="&gt;&gt;&gt; alder = 9">&gt;&gt;&gt; alder = 9</span>
-          </div>
           <div class="stat-scene-top">
             <span class="stat-chapter-num">05 / 05</span>
-            <span class="stat-date">DER ALT STARTET · CA. 10 ÅR SIDEN</span>
           </div>
 
-          <div class="stat-scene-center">
-            <h3 id="stat-t-5" class="stat-kicker">Første Python-kurs</h3>
-            <div class="stat-hero-line">
+          <div class="stat-scene-center stat-python-duo">
+            <div class="stat-python-left">
+              <h3 id="stat-t-5" class="stat-kicker">Første Python-kurs</h3>
               <strong class="stat-giant" data-cine-count="9" data-cine-suffix="">9</strong>
-              <span class="stat-giant-unit">år gammel</span>
             </div>
-            <div class="stat-meter-track" aria-hidden="true"><span class="stat-meter-fill"></span></div>
+
+            <div class="stat-python-right">
+              <span class="stat-giant-unit">år gammel</span>
+              <button type="button" id="py-echo" class="py-echo-inline" data-py-full="&gt;&gt;&gt; alder = 9" data-py-alt="&gt;&gt;&gt; koding_år = 10" data-cursor="BYTT" aria-label="Bytt kodeeksempel">&gt;&gt;&gt; alder = 9</button>
+              <div class="stat-meter-track" aria-hidden="true"><span class="stat-meter-fill"></span></div>
+            </div>
           </div>
 
           <div class="stat-scene-foot">
             <p class="stat-caption">Ungdomskurs i Python — her startet det som nå har blitt ti år med koding.</p>
-            <span class="stat-scroll-cue" aria-hidden="true">En siste ting ↓</span>
           </div>
         </article>
 
@@ -791,24 +804,22 @@
         <div class="toybox-head">
           <div>
             <h3>Altfor glad i alt <em>procedural.</em></h3>
-            <p>Gi meg en tom skjerm, så ender det som regel med genererte felt, fysikk og litt for mye matte. Dra eller klikk i vinduet.</p>
+            <p>Gi meg en tom skjerm, så ender det som regel med genererte felt, fysikk og litt for mye matte.</p>
           </div>
 
           <div class="toybox-controls">
-            <div class="toy-modes" role="group" aria-label="Velg prosedyrell lek">
+            <div class="toy-modes" id="toy-modes" role="group" aria-label="Velg prosedyrell lek">
+              <span class="toy-thumb" id="toy-thumb" aria-hidden="true"></span>
               <button type="button" class="toy-btn is-active" data-toy="swarm" aria-pressed="true">Magnet-sverm</button>
               <button type="button" class="toy-btn" data-toy="flow" aria-pressed="false">Feltlinjer</button>
               <button type="button" class="toy-btn" data-toy="topo" aria-pressed="false">Topografi</button>
             </div>
-            <div class="toy-seed-group">
-              <span id="terrain-seed-readout" class="terrain-seed">FRØ #104</span>
-              <button id="mutate-shader" class="cta-link" type="button" data-cursor="NYTT FRØ">Nytt frø ↻</button>
-            </div>
+            <button id="mutate-shader" class="cta-link" type="button" data-cursor="NYTT FRØ">Nytt frø <span id="terrain-seed-readout" class="terrain-seed">#104</span> ↻</button>
           </div>
         </div>
 
         <div class="toybox-frame" data-cursor="DRA">
-          <canvas id="bonus-shader" width="1120" height="360" aria-hidden="true"></canvas>
+          <canvas id="bonus-shader" width="1120" height="420" aria-hidden="true"></canvas>
         </div>
       </article>
     </section>
@@ -823,8 +834,13 @@
 
   <!-- 05 / ELEKTRISK KOBOLT KONTAKT-FINALE -->
   <footer id="kontakt" class="contact">
+    <svg class="contact-watermark" id="contact-watermark" viewBox="0 0 240 240" fill="none" aria-hidden="true">
+      <g class="contact-watermark-inner" id="contact-watermark-inner">
+        <circle cx="120" cy="120" r="82" stroke="currentColor" stroke-width="10" />
+        <line x1="46" y1="194" x2="194" y2="46" stroke="currentColor" stroke-width="10" stroke-linecap="square" />
+      </g>
+    </svg>
     <div class="contact-inner">
-      <span class="contact-kicker">05 / KONTAKT · OSLO</span>
       <h2 class="contact-title" data-reveal>
         <span class="r-mask"><span class="r-word">Skal vi</span></span>
         <span class="r-mask"><span class="r-word"><em>snakkes?</em></span></span>
@@ -833,7 +849,8 @@
       <a class="email-monument" href="mailto:contact@hoyem.dev" data-cursor="SEND E-POST">contact@hoyem.dev</a>
       <div class="contact-controls">
         <button id="copy-email" class="cta-solid cta-on-cobalt" type="button" data-magnetic data-cursor="KOPIER">
-          <span>Kopier e-post</span>
+          <span class="copy-ripple" id="copy-ripple" aria-hidden="true"></span>
+          <span id="copy-email-label">Kopier e-post</span>
         </button>
         <span id="copy-feedback" class="copy-feedback" aria-live="polite"></span>
       </div>
@@ -851,6 +868,32 @@
     </div>
   </footer>
 
+  <!-- MOBIL NAVIGASJONSSKUFF (kurve-wipe) -->
+  <div id="mobile-drawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Navigasjon" hidden>
+    <div class="mobile-drawer-head">
+      <a class="brand" href="#top" data-drawer-link>
+        <span class="brand-glyph" aria-hidden="true">Ø</span>
+        <span class="brand-name">Gard Høyem</span>
+      </a>
+      <button id="mobile-drawer-close" class="tool-link" type="button" aria-label="Lukk meny">Lukk ✕</button>
+    </div>
+
+    <nav class="mobile-drawer-nav" aria-label="Mobilmeny">
+      <a href="#prosjekter" data-drawer-link><span class="drawer-num">01</span><span>Prosjekter</span></a>
+      <a href="#om-meg" data-drawer-link><span class="drawer-num">02</span><span>Om meg</span></a>
+      <a href="#bonus" data-drawer-link><span class="drawer-num">03</span><span>Bonus</span></a>
+      <a href="#kontakt" data-drawer-link><span class="drawer-num">04</span><span>Kontakt</span></a>
+    </nav>
+
+    <div class="mobile-drawer-foot">
+      <div class="mobile-drawer-toggles">
+        <button id="drawer-sound-btn" class="drawer-pill-btn" type="button">Lyd: av</button>
+        <button id="drawer-motion-btn" class="drawer-pill-btn is-on" type="button">Bevegelse: på</button>
+      </div>
+      <a class="mobile-drawer-mail" href="mailto:contact@hoyem.dev">contact@hoyem.dev ↗</a>
+    </div>
+  </div>
+
   <!-- KOMMANDOPALETT (Ctrl/⌘ K) -->
   <div id="cmd-palette" class="cmd-dialog" role="dialog" aria-modal="true" aria-labelledby="cmd-title" hidden>
     <div class="cmd-backdrop" data-close-cmd></div>
@@ -865,12 +908,18 @@
       </div>
       <ul id="cmd-list" class="cmd-list" role="listbox" aria-label="Kommandoer"></ul>
       <p id="cmd-empty" class="cmd-empty" hidden>Ingen kommandoer passer.</p>
+      <div class="cmd-foot" aria-hidden="true">
+        <span><kbd>↑</kbd><kbd>↓</kbd> Naviger</span>
+        <span><kbd>↵</kbd> Velg</span>
+        <span><kbd>Esc</kbd> Lukk</span>
+      </div>
     </div>
   </div>
 
-  <!-- Kontekstuell magnetisk markør (kun fin peker på desktop) -->
+  <!-- Dual-layer spring markør med fartsstretch (kun fin peker på desktop) -->
   <div id="cursor" class="cursor" aria-hidden="true">
-    <span class="cursor-dot"></span>
+    <span class="cursor-ring" id="cursor-ring"></span>
+    <span class="cursor-dot" id="cursor-dot"></span>
     <span class="cursor-pill" id="cursor-pill"></span>
   </div>
 </body>
