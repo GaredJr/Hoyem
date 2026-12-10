@@ -1,0 +1,422 @@
+/* ============================================================================
+   VISUELL INNHOLDSREDIGERER (?edit / ⌘K -> Rediger tekstinnhold)
+   Laster kun inn når redigeringsmodus åpnes; 0 KB overhead for vanlige besøkende.
+   ============================================================================ */
+
+body.is-editing #cursor {
+  display: none !important;
+}
+
+body.is-editing [data-edit],
+body.is-editing [data-edit-stat],
+body.is-editing [data-edit-substat] {
+  outline: 1px dashed rgba(56, 242, 255, 0.36);
+  outline-offset: 4px;
+  border-radius: 4px;
+  cursor: text;
+  transition: outline-color 0.16s ease, background-color 0.16s ease;
+}
+
+body.is-editing [data-edit]:hover,
+body.is-editing [data-edit-stat]:hover,
+body.is-editing [data-edit-substat]:hover {
+  outline: 1.5px solid rgba(56, 242, 255, 0.78);
+  background-color: rgba(56, 242, 255, 0.08);
+}
+
+body.is-editing [data-edit]:focus {
+  outline: 2px solid #38f2ff;
+  background-color: rgba(56, 242, 255, 0.13);
+}
+
+body.is-editing [data-edit-stat],
+body.is-editing [data-edit-substat] {
+  cursor: pointer;
+}
+
+/* Lys bakgrunn i Om meg, Python-scenen og Roblox-scenen */
+body.is-editing #om-meg [data-edit],
+body.is-editing .stat-scene-python [data-edit],
+body.is-editing .stat-scene-python [data-edit-stat],
+body.is-editing .stat-scene-roblox [data-edit],
+body.is-editing .stat-scene-roblox [data-edit-stat] {
+  outline-color: rgba(11, 13, 18, 0.32);
+}
+
+body.is-editing #om-meg [data-edit]:hover,
+body.is-editing .stat-scene-python [data-edit]:hover,
+body.is-editing .stat-scene-python [data-edit-stat]:hover,
+body.is-editing .stat-scene-roblox [data-edit]:hover,
+body.is-editing .stat-scene-roblox [data-edit-stat]:hover {
+  outline-color: rgba(43, 66, 255, 0.85);
+  background-color: rgba(43, 66, 255, 0.08);
+}
+
+body.is-editing #om-meg [data-edit]:focus {
+  outline: 2px solid #2b42ff;
+  background-color: rgba(43, 66, 255, 0.12);
+}
+
+body.is-editing {
+  padding-bottom: 76px;
+}
+
+/* Flytende verktøylinje nederst */
+.hoyem-editor-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 24px);
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(10, 12, 18, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(18px);
+  color: #f4f5f8;
+  font-family: "Instrument Sans Variable", system-ui, sans-serif;
+  font-size: 13px;
+}
+
+.hoyem-ed-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 0 4px;
+  white-space: nowrap;
+}
+
+.hoyem-ed-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #38f2ff;
+  box-shadow: 0 0 10px #38f2ff;
+  flex-shrink: 0;
+}
+
+.hoyem-ed-title {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.hoyem-ed-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(244, 245, 248, 0.78);
+  font-family: "JetBrains Mono Variable", monospace;
+  font-size: 11px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.hoyem-ed-badge.has-changes {
+  background: rgba(56, 242, 255, 0.18);
+  color: #38f2ff;
+}
+
+.hoyem-ed-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.hoyem-ed-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f4f5f8;
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.hoyem-ed-btn:hover {
+  background: rgba(255, 255, 255, 0.13);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.hoyem-ed-btn.is-primary {
+  background: #38f2ff;
+  border-color: #38f2ff;
+  color: #07090e;
+  font-weight: 600;
+}
+
+.hoyem-ed-btn.is-primary:hover {
+  background: #6cf6ff;
+  border-color: #6cf6ff;
+}
+
+.hoyem-ed-btn.is-active {
+  background: #2b42ff;
+  border-color: #5367ff;
+  color: #ffffff;
+}
+
+.hoyem-ed-btn.is-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: rgba(244, 245, 248, 0.72);
+}
+
+.hoyem-ed-btn.is-ghost:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.hoyem-ed-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 72px;
+  transform: translateX(-50%) translateY(8px);
+  z-index: 9002;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #0d1018;
+  border: 1px solid rgba(56, 242, 255, 0.45);
+  color: #38f2ff;
+  font-family: "Instrument Sans Variable", system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.hoyem-ed-toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Høyre sidepanel for alle tekstfelt */
+.hoyem-editor-drawer {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  bottom: 74px;
+  width: min(440px, calc(100vw - 24px));
+  z-index: 9001;
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  background: rgba(11, 13, 19, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(22px);
+  color: #f4f5f8;
+  font-family: "Instrument Sans Variable", system-ui, sans-serif;
+  overflow: hidden;
+}
+
+.hoyem-editor-drawer[hidden] {
+  display: none;
+}
+
+.hoyem-drawer-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.hoyem-drawer-head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.hoyem-drawer-sub {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: rgba(244, 245, 248, 0.64);
+  line-height: 1.4;
+}
+
+.hoyem-drawer-search-wrap {
+  padding: 10px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.hoyem-drawer-search {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.hoyem-drawer-search:focus {
+  outline: none;
+  border-color: #38f2ff;
+  background: rgba(56, 242, 255, 0.06);
+}
+
+.hoyem-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hoyem-ed-group {
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  overflow: hidden;
+}
+
+.hoyem-ed-group[hidden] {
+  display: none;
+}
+
+.hoyem-ed-group > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.hoyem-ed-group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.hoyem-ed-group > summary::after {
+  content: "+";
+  font-family: "JetBrains Mono Variable", monospace;
+  font-size: 14px;
+  color: rgba(244, 245, 248, 0.55);
+}
+
+.hoyem-ed-group[open] > summary::after {
+  content: "−";
+  color: #38f2ff;
+}
+
+.hoyem-ed-fields {
+  padding: 10px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.hoyem-ed-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hoyem-ed-field[hidden] {
+  display: none;
+}
+
+.hoyem-ed-field label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: rgba(244, 245, 248, 0.68);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hoyem-ed-field label code {
+  font-family: "JetBrains Mono Variable", monospace;
+  font-size: 10.5px;
+  color: rgba(56, 242, 255, 0.72);
+}
+
+.hoyem-ed-field input,
+.hoyem-ed-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(7, 9, 14, 0.75);
+  color: #f4f5f8;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.hoyem-ed-field input:focus,
+.hoyem-ed-field textarea:focus {
+  outline: none;
+  border-color: #38f2ff;
+  box-shadow: 0 0 0 2px rgba(56, 242, 255, 0.16);
+}
+
+.hoyem-ed-subhead {
+  margin: 6px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #38f2ff;
+}
+
+.hoyem-ed-subhead:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+@media (max-width: 780px) {
+  .hoyem-editor-bar {
+    border-radius: 16px;
+    padding: 8px 10px;
+    bottom: 10px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .hoyem-ed-status {
+    justify-content: space-between;
+    padding: 0 2px;
+  }
+
+  .hoyem-ed-actions {
+    justify-content: flex-start;
+  }
+
+  .hoyem-ed-toast {
+    bottom: 112px;
+  }
+
+  .hoyem-editor-drawer {
+    bottom: 108px;
+  }
+}

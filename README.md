@@ -2,6 +2,19 @@
 
 *Min personlige hjemmeside.*
 
+## Redigere tekstinnhold på porteføljen
+
+Alt synlig tekstinnhold, prosjekter, tall, statistikker og lenker på forsiden styres fra én sentral fil: [`content.js`](content.js).
+
+Det finnes to måter å oppdatere teksten på:
+
+1. **Direkte i kodeeditoren:** Åpne `content.js`, endre ønsket tekst, tall eller lenke i `window.SITE_CONTENT`, og lagre filen. Ingen byggesteg trengs.
+2. **Visuelt direkte på nettsiden (`?edit`):**
+   - Legg til `?edit` bak adressen (f.eks. `index.html?edit`) eller trykk `⌘K` → **«Rediger tekstinnhold»**.
+   - Klikk rett på overskrifter, avsnitt, prosjekter eller knapper for å redigere direkte i nettleseren, eller trykk **«Skjema»** nederst for et ryddig sidepanel med søk og alle felt (inkludert statistikk-tall, lenker og meta-tekst).
+   - Endringer lagres fortløpende som lokalt utkast i nettleseren under redigering.
+   - Trykk **«Lagre fil»** (`⌘S` / `Ctrl+S`) for å overskrive `content.js` direkte (støttes i Chromium-baserte nettlesere), eller bruk **«Last ned»** / **«Kopier»** for å oppdatere `content.js`.
+
 krigros
 
 [hoyem.dev](https://hoyem.dev/)

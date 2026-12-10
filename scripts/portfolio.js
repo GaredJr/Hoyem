@@ -3,7 +3,13 @@
 
   const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
-  const fastQuery = new URLSearchParams(window.location.search).has("fast");
+  const searchParams = new URLSearchParams(window.location.search);
+  const fastQuery = searchParams.has("fast");
+  const editQuery = searchParams.has("edit");
+
+  function getSiteContent() {
+    return window.__hoyemContent ? window.__hoyemContent.get() : null;
+  }
 
   const hasGsap = typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined";
   const hasLenis = typeof window.Lenis !== "undefined";
@@ -457,7 +463,7 @@
   }
 
   function runApertureIntro() {
-    if (!curtain || fastQuery || reducedQuery.matches || !hasGsap) {
+    if (!curtain || fastQuery || editQuery || reducedQuery.matches || !hasGsap) {
       revealHeroImmediate();
       return;
     }
@@ -593,7 +599,7 @@
 
   if (sticker && titleStage) {
     sticker.addEventListener("pointerdown", (e) => {
-      if (motionPaused) return;
+      if (motionPaused || document.body.classList.contains("is-editing")) return;
       stickerPhys.dragging = true;
       stickerPhys.moved = 0;
       stickerPhys.vx = 0;
@@ -685,12 +691,27 @@
   const galleryNextBtn = document.getElementById("gallery-next");
 
   const PROJECT_META = [
-    { name: "Managetic", spot: "rgba(68, 92, 255, 0.28)" },
-    { name: "Vortex",    spot: "rgba(255, 118, 42, 0.24)" },
-    { name: "Zero IDE",  spot: "rgba(217, 161, 102, 0.24)" },
-    { name: "gESP Zero", spot: "rgba(56, 242, 255, 0.24)" },
-    { name: "Blobdle",   spot: "rgba(210, 72, 255, 0.28)" }
+    { key: "managetic", name: "Managetic", spot: "rgba(68, 92, 255, 0.28)" },
+    { key: "vortex",    name: "Vortex",    spot: "rgba(255, 118, 42, 0.24)" },
+    { key: "zero",      name: "Zero IDE",  spot: "rgba(217, 161, 102, 0.24)" },
+    { key: "gesp",      name: "gESP Zero", spot: "rgba(56, 242, 255, 0.24)" },
+    { key: "blobdle",   name: "Blobdle",   spot: "rgba(210, 72, 255, 0.28)" }
   ];
+
+  function syncProjectMetaNames(cfg) {
+    const projects = (cfg && cfg.projects) || (getSiteContent() && getSiteContent().projects);
+    if (!projects) return;
+    PROJECT_META.forEach((meta) => {
+      if (projects[meta.key] && projects[meta.key].title) {
+        meta.name = projects[meta.key].title;
+      }
+    });
+    if (galleryActiveNameEl && PROJECT_META[currentSlideIdx]) {
+      galleryActiveNameEl.textContent = PROJECT_META[currentSlideIdx].name;
+    }
+  }
+  syncProjectMetaNames();
+  window.addEventListener("hoyem:content-updated", (e) => syncProjectMetaNames(e.detail));
 
   // Build 41 precision tick marks on ruler
   if (rulerTicksEl) {
@@ -926,26 +947,37 @@
   ].filter((s) => s.el);
 
   function updateAdaptiveMast() {
-    const probeY = 72;
-    let activeSurface = "dark";
+    const probeMastY = 72;
+    const probeRailY = Math.round(window.innerHeight * 0.48);
+    let mastSurface = "dark";
+    let railSurface = "dark";
     let activeNav = null;
 
     // Traverse in reverse DOM order so sticky stacked scenes on top win automatically
     for (let i = surfaceSections.length - 1; i >= 0; i--) {
+      const { el, surface } = surfaceSections[i];
+      const r = el.getBoundingClientRect();
+      if (r.top <= probeMastY && r.bottom > probeMastY) {
+        mastSurface = surface;
+        break;
+      }
+    }
+
+    for (let i = surfaceSections.length - 1; i >= 0; i--) {
       const { el, surface, nav } = surfaceSections[i];
       const r = el.getBoundingClientRect();
-      if (r.top <= probeY && r.bottom > probeY) {
-        activeSurface = surface;
+      if (r.top <= probeRailY && r.bottom > probeRailY) {
+        railSurface = surface;
         activeNav = nav;
         break;
       }
     }
 
-    if (mastEl && mastEl.dataset.surface !== activeSurface) {
-      mastEl.dataset.surface = activeSurface;
+    if (mastEl && mastEl.dataset.surface !== mastSurface) {
+      mastEl.dataset.surface = mastSurface;
     }
-    if (chapterRailEl && chapterRailEl.dataset.surface !== activeSurface) {
-      chapterRailEl.dataset.surface = activeSurface;
+    if (chapterRailEl && chapterRailEl.dataset.surface !== railSurface) {
+      chapterRailEl.dataset.surface = railSurface;
     }
     const railTarget = activeNav || "top";
     railItems.forEach((item) => {
@@ -1598,7 +1630,7 @@
       const panel = lightboxEl.querySelector(".lightbox-panel");
       if (panel) window.gsap.fromTo(panel, { scale: 0.94, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.28, ease: "power3.out" });
     }
-    if (lightboxCloseBtn) lightboxCloseBtn.focus();
+    if (lightboxCloseBtn) lightboxCloseBtn.focus({ preventScroll: true });
   }
 
   function closeLightbox() {
@@ -1606,7 +1638,7 @@
     lightboxEl.hidden = true;
     document.body.classList.remove("cmd-open");
     if (lenis && !motionPaused) lenis.start();
-    if (lightboxReturnFocus && typeof lightboxReturnFocus.focus === "function") lightboxReturnFocus.focus();
+    if (lightboxReturnFocus && typeof lightboxReturnFocus.focus === "function") lightboxReturnFocus.focus({ preventScroll: true });
   }
 
   if (zeroZoomBtn) zeroZoomBtn.addEventListener("click", () => openLightbox(zeroZoomBtn));
@@ -1961,6 +1993,7 @@
   }
 
   function resetStatScene(scene) {
+    if (document.body.classList.contains("is-editing")) return;
     if (scene._rafId) {
       window.cancelAnimationFrame(scene._rafId);
       scene._rafId = 0;
@@ -2080,7 +2113,7 @@
   }
 
   if (statSceneEls.length) {
-    if (motionPaused || reducedQuery.matches) {
+    if (motionPaused || editQuery || reducedQuery.matches) {
       lockAllStatCounters();
     } else if ("IntersectionObserver" in window) {
       statSceneEls.forEach(resetStatScene);
@@ -2716,14 +2749,19 @@
 
   const pyEchoBtn = document.getElementById("py-echo");
   if (pyEchoBtn) {
-    const pyLines = [
-      pyEchoBtn.getAttribute("data-py-full") || ">>> alder = 9",
-      pyEchoBtn.getAttribute("data-py-2") || ">>> år_med_koding = 10",
-      pyEchoBtn.getAttribute("data-py-3") || ">>> by = \"Oslo\""
-    ];
     let pyIdx = 0;
     pyEchoBtn.addEventListener("click", () => {
+      if (document.body.classList.contains("is-editing")) return;
+      const cfgLines = getSiteContent()?.stats?.python?.codeLines;
+      const pyLines = Array.isArray(cfgLines) && cfgLines.length
+        ? cfgLines
+        : [
+            pyEchoBtn.getAttribute("data-py-full") || ">>> alder = 9",
+            pyEchoBtn.getAttribute("data-py-2") || ">>> år_med_koding = 10",
+            pyEchoBtn.getAttribute("data-py-3") || ">>> by = \"Oslo\""
+          ];
       pyIdx = (pyIdx + 1) % pyLines.length;
+      pyEchoBtn.dataset.pyActive = String(pyIdx);
       pyEchoBtn.textContent = pyLines[pyIdx];
       playSound("tick");
       if (pyEchoBtn.animate && !motionPaused && !reducedQuery.matches) {
@@ -2954,7 +2992,7 @@
 
     if (cursorEl) {
       window.addEventListener("pointermove", (e) => {
-        if (e.pointerType !== "mouse") return;
+        if (e.pointerType !== "mouse" || document.body.classList.contains("is-editing")) return;
         curTargetX = e.clientX;
         curTargetY = e.clientY;
         if (!cursorShown) {
@@ -3004,9 +3042,14 @@
   let copyTimer = 0;
 
   async function copyEmail() {
+    const c = getSiteContent()?.contact;
+    const email = (c && c.email) || "contact@hoyem.dev";
+    const copyTxt = (c && c.copyButton) || "Kopier e-post";
+    const copiedTxt = (c && c.copiedButton) || "✓ Kopiert";
+    const feedbackTxt = (c && c.copiedFeedback) || "E-posten er kopiert.";
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText("contact@hoyem.dev");
+        await navigator.clipboard.writeText(email);
       }
       playSound("confirm");
       if (copyRipple) {
@@ -3019,15 +3062,15 @@
         void contactSonar.offsetWidth;
         contactSonar.classList.add("is-ringing");
       }
-      if (copyLabel) copyLabel.textContent = "✓ Kopiert";
-      if (copyFeedback) copyFeedback.textContent = "E-posten er kopiert.";
+      if (copyLabel) copyLabel.textContent = copiedTxt;
+      if (copyFeedback) copyFeedback.textContent = feedbackTxt;
       window.clearTimeout(copyTimer);
       copyTimer = window.setTimeout(() => {
-        if (copyLabel) copyLabel.textContent = "Kopier e-post";
+        if (copyLabel) copyLabel.textContent = copyTxt;
         if (copyFeedback) copyFeedback.textContent = "";
       }, 2400);
     } catch {
-      if (copyFeedback) copyFeedback.textContent = "contact@hoyem.dev";
+      if (copyFeedback) copyFeedback.textContent = email;
     }
   }
   if (copyBtn) copyBtn.addEventListener("click", copyEmail);
@@ -3112,13 +3155,16 @@
   let filteredCmds = [];
 
   function getCommands() {
+    const cfg = getSiteContent();
+    const mail = (cfg && cfg.contact && cfg.contact.email) || "contact@hoyem.dev";
+    const p = (cfg && cfg.projects) || {};
     return [
       { label: "Gå til Prosjekter", hint: "Utstilling", action: () => scrollToTarget("#prosjekter") },
-      { label: "Gå til Managetic", hint: "Hovedcase", action: () => jumpToProjectIndex(0, "#managetic") },
-      { label: "Gå til Vortex", hint: "Rust-språk", action: () => jumpToProjectIndex(1, "#vortex") },
-      { label: "Gå til Zero IDE", hint: "Redigerer", action: () => jumpToProjectIndex(2, "#zero-ide") },
-      { label: "Gå til gESP Zero", hint: "Maskinvare", action: () => jumpToProjectIndex(3, "#gesp-zero") },
-      { label: "Gå til Blobdle", hint: "Spill", action: () => jumpToProjectIndex(4, "#blobdle") },
+      { label: `Gå til ${(p.managetic && p.managetic.title) || "Managetic"}`, hint: "Hovedcase", action: () => jumpToProjectIndex(0, "#managetic") },
+      { label: `Gå til ${(p.vortex && p.vortex.title) || "Vortex"}`, hint: "Rust-språk", action: () => jumpToProjectIndex(1, "#vortex") },
+      { label: `Gå til ${(p.zero && p.zero.title) || "Zero IDE"}`, hint: "Redigerer", action: () => jumpToProjectIndex(2, "#zero-ide") },
+      { label: `Gå til ${(p.gesp && p.gesp.title) || "gESP Zero"}`, hint: "Maskinvare", action: () => jumpToProjectIndex(3, "#gesp-zero") },
+      { label: `Gå til ${(p.blobdle && p.blobdle.title) || "Blobdle"}`, hint: "Spill", action: () => jumpToProjectIndex(4, "#blobdle") },
       {
         label: galleryMode === "focus" ? "Prosjektvisning: Slisse-oversikt" : "Prosjektvisning: Fokus-modus",
         hint: "Utstilling",
@@ -3126,11 +3172,12 @@
       },
       { label: "Gå til Om meg", hint: "CV & tidslinje", action: () => scrollToTarget("#om-meg") },
       { label: "Gå til Bonus", hint: "Statistikker", action: () => scrollToTarget("#bonus") },
-      { label: "Gå til Kontakt", hint: "contact@hoyem.dev", action: () => scrollToTarget("#kontakt") },
+      { label: "Gå til Kontakt", hint: mail, action: () => scrollToTarget("#kontakt") },
       { label: "Kjør Vortex-eksempel", hint: "Vortex", action: () => { jumpToProjectIndex(1, "#vortex"); evalVortex(true); } },
       { label: "Trill ny Blobdle", hint: "Blobdle", action: () => { jumpToProjectIndex(4, "#blobdle"); window.setTimeout(() => { if (rollBtn) rollBtn.click(); }, 350); } },
       { label: "Nytt lekegrind-frø", hint: "Prosedyrell", action: () => { scrollToTarget(".toybox-section"); mutateToySeed(); } },
-      { label: "Kopier e-post", hint: "contact@hoyem.dev", action: () => copyEmail() },
+      { label: "Kopier e-post", hint: mail, action: () => copyEmail() },
+      { label: window.__hoyemEditorActive ? "Lukk tekstredigering" : "Rediger tekstinnhold", hint: "?edit", action: () => { if (window.__hoyemContent) window.__hoyemContent.openEditor(); } },
       { label: motionPaused ? "Skru på bevegelse" : "Skru av bevegelse", hint: "Tilpass", action: () => setMotionPaused(!motionPaused) },
       { label: soundEnabled ? "Skru av lyd" : "Skru på lyd", hint: "Taktil lyd", action: () => setSoundEnabled(!soundEnabled) },
       { label: "Pikselstørrelse: Glatt", hint: "Shader", action: () => setPixelSize(0) },
@@ -3202,7 +3249,7 @@
     if (cmdInput) {
       cmdInput.value = "";
       renderCmds("");
-      cmdInput.focus();
+      cmdInput.focus({ preventScroll: true });
     }
   }
 
@@ -3211,7 +3258,7 @@
     cmdDialog.hidden = true;
     document.body.classList.remove("cmd-open");
     if (lenis && !motionPaused) lenis.start();
-    if (cmdReturnFocus && typeof cmdReturnFocus.focus === "function") cmdReturnFocus.focus();
+    if (cmdReturnFocus && typeof cmdReturnFocus.focus === "function") cmdReturnFocus.focus({ preventScroll: true });
   }
 
   if (cmdTrigger) cmdTrigger.addEventListener("click", () => openPalette(cmdTrigger));
