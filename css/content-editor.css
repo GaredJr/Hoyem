@@ -34,8 +34,9 @@ body.is-editing [data-edit-substat] {
   cursor: pointer;
 }
 
-/* Lys bakgrunn i Om meg, Python-scenen og Roblox-scenen */
+/* Lys bakgrunn i Om meg, Mer om meg, Python-scenen og Roblox-scenen */
 body.is-editing #om-meg [data-edit],
+body.is-editing #mer-om-meg [data-edit],
 body.is-editing .stat-scene-python [data-edit],
 body.is-editing .stat-scene-python [data-edit-stat],
 body.is-editing .stat-scene-roblox [data-edit],
@@ -44,6 +45,7 @@ body.is-editing .stat-scene-roblox [data-edit-stat] {
 }
 
 body.is-editing #om-meg [data-edit]:hover,
+body.is-editing #mer-om-meg [data-edit]:hover,
 body.is-editing .stat-scene-python [data-edit]:hover,
 body.is-editing .stat-scene-python [data-edit-stat]:hover,
 body.is-editing .stat-scene-roblox [data-edit]:hover,
@@ -52,7 +54,8 @@ body.is-editing .stat-scene-roblox [data-edit-stat]:hover {
   background-color: rgba(43, 66, 255, 0.08);
 }
 
-body.is-editing #om-meg [data-edit]:focus {
+body.is-editing #om-meg [data-edit]:focus,
+body.is-editing #mer-om-meg [data-edit]:focus {
   outline: 2px solid #2b42ff;
   background-color: rgba(43, 66, 255, 0.12);
 }

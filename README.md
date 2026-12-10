@@ -9,11 +9,17 @@ Alt synlig tekstinnhold, prosjekter, tall, statistikker og lenker på forsiden s
 Det finnes to måter å oppdatere teksten på:
 
 1. **Direkte i kodeeditoren:** Åpne `content.js`, endre ønsket tekst, tall eller lenke i `window.SITE_CONTENT`, og lagre filen. Ingen byggesteg trengs.
-2. **Visuelt direkte på nettsiden (`?edit`):**
-   - Legg til `?edit` bak adressen (f.eks. `index.html?edit`) eller trykk `⌘K` → **«Rediger tekstinnhold»**.
+2. **Visuelt lokalt i nettleseren (`?edit`):**
+   - **Kun tilgjengelig lokalt** (`localhost`, `127.0.0.1`, `file://`, `*.local`) før du pusher til GitHub. På produksjonsdomenet er `?edit` og redigering i `⌘K` automatisk deaktivert.
+   - Legg til `?edit` bak adressen (f.eks. `http://localhost:3000/?edit` eller `index.html?edit`) eller trykk `⌘K` → **«Rediger tekstinnhold»**.
    - Klikk rett på overskrifter, avsnitt, prosjekter eller knapper for å redigere direkte i nettleseren, eller trykk **«Skjema»** nederst for et ryddig sidepanel med søk og alle felt (inkludert statistikk-tall, lenker og meta-tekst).
    - Endringer lagres fortløpende som lokalt utkast i nettleseren under redigering.
    - Trykk **«Lagre fil»** (`⌘S` / `Ctrl+S`) for å overskrive `content.js` direkte (støttes i Chromium-baserte nettlesere), eller bruk **«Last ned»** / **«Kopier»** for å oppdatere `content.js`.
+
+## Nedlastbar CV (`assets/cv.pdf` & `cv.html`)
+
+- Direkte nedlastbar PDF ligger i [`assets/cv.pdf`](assets/cv.pdf) og lastes ned fra heroen, `#mer-om-meg`, bunnteksten og `⌘K`.
+- [`cv.html`](cv.html) henter innhold automatisk fra `content.js` og kan åpnes i nettleseren for å forhåndsvise eller lagre en ny versjon av `assets/cv.pdf` via **Skriv ut / Lagre ny PDF**.
 
 krigros
 

@@ -5,7 +5,8 @@
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
   const searchParams = new URLSearchParams(window.location.search);
   const fastQuery = searchParams.has("fast");
-  const editQuery = searchParams.has("edit");
+  const isLocalEditHost = Boolean(window.__hoyemContent && window.__hoyemContent.isLocalEnv);
+  const editQuery = Boolean(window.__hoyemContent && window.__hoyemContent.isEditMode);
 
   function getSiteContent() {
     return window.__hoyemContent ? window.__hoyemContent.get() : null;
@@ -940,6 +941,7 @@
     { el: document.getElementById("fakta"), surface: "dark", nav: null },
     { el: document.getElementById("prosjekter"), surface: "dark", nav: "prosjekter" },
     { el: document.getElementById("om-meg"), surface: "light", nav: "om-meg" },
+    { el: document.getElementById("mer-om-meg"), surface: "light", nav: "om-meg" },
     { el: document.querySelector(".checkpoint"), surface: "dark", nav: "bonus" },
     ...statSceneEls.map((el) => ({ el, surface: el.dataset.surface || "dark", nav: "bonus" })),
     { el: document.querySelector(".toybox-section"), surface: "dark", nav: "bonus" },
@@ -1082,6 +1084,23 @@
           scrollTrigger: {
             trigger: remaNote,
             start: "top 86%",
+            once: true
+          }
+        });
+      }
+
+      // Staggered editorial reveal for #mer-om-meg blocks (normal visits only)
+      const moreBlocks = document.querySelectorAll(".more-about-block");
+      if (moreBlocks.length && !editQuery) {
+        window.gsap.fromTo(moreBlocks, { y: 26, opacity: 0 }, {
+          y: 0,
+          opacity: 1,
+          duration: 0.65,
+          stagger: 0.1,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: "#mer-om-meg",
+            start: "top 80%",
             once: true
           }
         });
@@ -3158,7 +3177,7 @@
     const cfg = getSiteContent();
     const mail = (cfg && cfg.contact && cfg.contact.email) || "contact@hoyem.dev";
     const p = (cfg && cfg.projects) || {};
-    return [
+    const cmds = [
       { label: "Gå til Prosjekter", hint: "Utstilling", action: () => scrollToTarget("#prosjekter") },
       { label: `Gå til ${(p.managetic && p.managetic.title) || "Managetic"}`, hint: "Hovedcase", action: () => jumpToProjectIndex(0, "#managetic") },
       { label: `Gå til ${(p.vortex && p.vortex.title) || "Vortex"}`, hint: "Rust-språk", action: () => jumpToProjectIndex(1, "#vortex") },
@@ -3171,13 +3190,27 @@
         action: () => setGalleryMode(galleryMode === "focus" ? "overview" : "focus")
       },
       { label: "Gå til Om meg", hint: "CV & tidslinje", action: () => scrollToTarget("#om-meg") },
+      { label: "Gå til Mer om meg", hint: "Bak koden", action: () => scrollToTarget("#mer-om-meg") },
+      {
+        label: "Last ned CV (PDF)",
+        hint: "assets/cv.pdf",
+        action: () => {
+          const cv = getSiteContent()?.cv;
+          const a = document.createElement("a");
+          a.href = (cv && cv.file) || "assets/cv.pdf";
+          a.download = (cv && cv.downloadName) || "Gard-Hoyem-CV.pdf";
+          document.body.append(a);
+          a.click();
+          a.remove();
+        }
+      },
+      { label: "Forhåndsvis CV", hint: "cv.html", action: () => window.open("cv.html", "_blank", "noopener,noreferrer") },
       { label: "Gå til Bonus", hint: "Statistikker", action: () => scrollToTarget("#bonus") },
       { label: "Gå til Kontakt", hint: mail, action: () => scrollToTarget("#kontakt") },
       { label: "Kjør Vortex-eksempel", hint: "Vortex", action: () => { jumpToProjectIndex(1, "#vortex"); evalVortex(true); } },
       { label: "Trill ny Blobdle", hint: "Blobdle", action: () => { jumpToProjectIndex(4, "#blobdle"); window.setTimeout(() => { if (rollBtn) rollBtn.click(); }, 350); } },
       { label: "Nytt lekegrind-frø", hint: "Prosedyrell", action: () => { scrollToTarget(".toybox-section"); mutateToySeed(); } },
       { label: "Kopier e-post", hint: mail, action: () => copyEmail() },
-      { label: window.__hoyemEditorActive ? "Lukk tekstredigering" : "Rediger tekstinnhold", hint: "?edit", action: () => { if (window.__hoyemContent) window.__hoyemContent.openEditor(); } },
       { label: motionPaused ? "Skru på bevegelse" : "Skru av bevegelse", hint: "Tilpass", action: () => setMotionPaused(!motionPaused) },
       { label: soundEnabled ? "Skru av lyd" : "Skru på lyd", hint: "Taktil lyd", action: () => setSoundEnabled(!soundEnabled) },
       { label: "Pikselstørrelse: Glatt", hint: "Shader", action: () => setPixelSize(0) },
@@ -3185,6 +3218,14 @@
       { label: "Pikselstørrelse: 8 px", hint: "Shader", action: () => setPixelSize(8) },
       { label: "Pikselstørrelse: 12 px", hint: "Shader", action: () => setPixelSize(12) }
     ];
+    if (isLocalEditHost && window.__hoyemContent && typeof window.__hoyemContent.openEditor === "function") {
+      cmds.splice(14, 0, {
+        label: window.__hoyemEditorActive ? "Lukk tekstredigering" : "Rediger tekstinnhold",
+        hint: "?edit (kun lokalt)",
+        action: () => window.__hoyemContent.openEditor()
+      });
+    }
+    return cmds;
   }
 
   function renderCmds(query) {

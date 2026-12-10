@@ -147,6 +147,10 @@
                 <span class="cta-roll" data-text="Kontakt meg" data-edit="hero.secondaryCta">Kontakt meg</span>
                 <span aria-hidden="true">↗</span>
               </a>
+              <a class="cta-link cta-cv" href="assets/cv.pdf" download="Gard-Hoyem-CV.pdf" data-edit-cv-href data-magnetic data-cursor="LAST NED">
+                <span class="cta-roll" data-text="Last ned CV" data-edit="hero.cvCta">Last ned CV</span>
+                <span aria-hidden="true">↓</span>
+              </a>
             </div>
 
             <div class="px-switch" role="group" aria-label="Pikselstørrelse">
@@ -632,6 +636,77 @@
       </div>
     </section>
 
+    <!-- 03b / MER OM MEG — REDAKSJONELL FORKLARING + DIREKTE CV-NEDLASTING -->
+    <section id="mer-om-meg" class="more-about" aria-labelledby="more-about-heading">
+      <div class="more-about-grid">
+        <aside class="more-about-aside">
+          <span class="more-about-kicker" data-edit="moreAbout.kicker">Bak koden</span>
+          <h2 id="more-about-heading" class="more-about-title" data-reveal>
+            <span class="r-mask"><span class="r-word" data-edit="moreAbout.titleMain">Litt mer</span></span>
+            <span class="r-mask"><span class="r-word"><em data-edit="moreAbout.titleEmphasis">om meg.</em></span></span>
+          </h2>
+          <p class="more-about-intro" data-edit="moreAbout.intro">Her har du litt mer om hvordan jeg jobber, hva jeg liker å bygge, og hva jeg ser etter videre.</p>
+
+          <div class="cv-card">
+            <span class="cv-card-kicker" data-edit="moreAbout.cvCardKicker">CV · PDF</span>
+            <h3 class="cv-card-title" data-edit="moreAbout.cvCardTitle">Enkel oversikt på én side</h3>
+            <p class="cv-card-text" data-edit="moreAbout.cvCardText">Last ned CV-en direkte som PDF, eller åpne den utskriftsvennlige versjonen.</p>
+            <div class="cv-card-actions">
+              <a class="cv-download-btn" href="assets/cv.pdf" download="Gard-Hoyem-CV.pdf" data-edit-cv-href data-magnetic data-cursor="PDF">
+                <span data-edit="moreAbout.cvDownloadLabel">Last ned CV (PDF)</span>
+                <span aria-hidden="true">↓</span>
+              </a>
+              <a class="cv-preview-link" href="cv.html" target="_blank" rel="noopener noreferrer" data-cursor="ÅPNE">
+                <span data-edit="moreAbout.cvPreviewLabel">Forhåndsvis CV</span>
+                <span aria-hidden="true">↗</span>
+                <span class="sr-only"> (åpner i ny fane)</span>
+              </a>
+            </div>
+          </div>
+        </aside>
+
+        <div class="more-about-main">
+          <div class="more-about-blocks">
+            <article class="more-about-block">
+              <span class="more-block-num" data-edit="moreAbout.blocks.0.num">01</span>
+              <div class="more-block-content">
+                <h3 data-edit="moreAbout.blocks.0.heading">Hvordan jeg jobber og lærer</h3>
+                <p class="more-block-body" data-edit="moreAbout.blocks.0.body">Det startet med et ungdomskurs i Python da jeg var ni år, og siden har nysgjerrigheten drevet resten — fra PC-bygging og spill til egne verktøy i Rust og TypeScript. Jeg lærer best av å bygge ekte prosjekter fra bunnen av til ting faktisk fungerer.</p>
+              </div>
+            </article>
+
+            <article class="more-about-block">
+              <span class="more-block-num" data-edit="moreAbout.blocks.1.num">02</span>
+              <div class="more-block-content">
+                <h3 data-edit="moreAbout.blocks.1.heading">Erfaring fra Rema 1000</h3>
+                <p class="more-block-body" data-edit="moreAbout.blocks.1.body">Over fire år i butikk lærte meg å holde tempoet oppe, ta ansvar når det koker og samarbeide med folk i alle aldre. Det var også irritasjonen over dårlige interne systemer på jobb som fikk meg til å bygge Managetic.</p>
+              </div>
+            </article>
+
+            <article class="more-about-block">
+              <span class="more-block-num" data-edit="moreAbout.blocks.2.num">03</span>
+              <div class="more-block-content">
+                <h3 data-edit="moreAbout.blocks.2.heading">Hva jeg ser etter nå</h3>
+                <p class="more-block-body" data-edit="moreAbout.blocks.2.body">Nå leter jeg etter en lærlingplass som utvikler i Oslo hvor jeg kan bidra på ekte produkter, lære av flinke folk og ta ansvar fra dag én — enten det er web, apper, systemprogrammering eller et sted midt imellom.</p>
+              </div>
+            </article>
+          </div>
+
+          <div class="focus-strip">
+            <span class="focus-label" data-edit="moreAbout.focusLabel">Ting jeg liker å jobbe med</span>
+            <div class="focus-tags">
+              <span class="focus-tag" data-edit="moreAbout.focusTags.0">Rust &amp; verktøy</span>
+              <span class="focus-tag" data-edit="moreAbout.focusTags.1">TypeScript &amp; web</span>
+              <span class="focus-tag" data-edit="moreAbout.focusTags.2">Apper &amp; produkt</span>
+              <span class="focus-tag" data-edit="moreAbout.focusTags.3">ESP32 &amp; maskinvare</span>
+              <span class="focus-tag" data-edit="moreAbout.focusTags.4">Spill &amp; prosedyrell matte</span>
+              <span class="focus-tag" data-edit="moreAbout.focusTags.5">PC-bygging</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ELASTISK BUET OVERGANG: LYS → MØRK BONUS -->
     <div class="curve-bridge curve-to-dark" aria-hidden="true">
       <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
@@ -894,6 +969,7 @@
         <a href="https://github.com/GaredJr" data-edit-href="contact.githubUrl" target="_blank" rel="noopener noreferrer">
           <span data-edit="contact.githubLabel">GitHub ↗</span><span class="sr-only"> (åpner i ny fane)</span>
         </a>
+        <a href="assets/cv.pdf" download="Gard-Hoyem-CV.pdf" data-edit-cv-href data-edit="contact.cvLabel">CV (PDF) ↓</a>
         <a href="#top" data-edit="contact.backToTop">Tilbake til toppen ↑</a>
       </div>
 

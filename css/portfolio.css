@@ -2792,6 +2792,235 @@ em {
 }
 
 /* ==========================================================================
+   MER OM MEG (#mer-om-meg) + DIREKTE CV-NEDLASTING
+   ========================================================================== */
+.more-about {
+  position: relative;
+  background: linear-gradient(180deg, #eae7df 0%, var(--paper) 22%, var(--paper) 100%);
+  color: var(--paper-ink);
+  border-top: 1px solid var(--paper-line);
+  padding: clamp(68px, 10vh, 132px) var(--edge) clamp(80px, 11vh, 140px);
+}
+
+.more-about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  gap: clamp(36px, 6vw, 88px);
+  align-items: start;
+}
+
+.more-about-aside {
+  position: sticky;
+  top: 108px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.more-about-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cobalt);
+}
+
+.more-about-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.4rem, 4.4vw, 3.8rem);
+  line-height: 0.96;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  color: var(--paper-ink);
+}
+
+.more-about-title em {
+  display: block;
+  text-transform: none;
+  font-size: 1.12em;
+  color: var(--cobalt);
+}
+
+.more-about-intro {
+  font-size: clamp(1rem, 1.3vw, 1.16rem);
+  line-height: 1.55;
+  color: var(--paper-muted);
+  max-width: 38ch;
+}
+
+.cv-card {
+  margin-top: 6px;
+  padding: 22px 24px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.74);
+  border: 1px solid rgba(13, 14, 20, 0.08);
+  border-left: 3px solid var(--cobalt);
+  box-shadow: 0 18px 46px rgba(13, 14, 20, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cv-card-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cobalt);
+}
+
+.cv-card-title {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--paper-ink);
+}
+
+.cv-card-text {
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--paper-muted);
+}
+
+.cv-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.cv-download-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  background: var(--paper-ink);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: background-color 0.22s ease, transform 0.22s ease;
+}
+
+.cv-download-btn:hover {
+  background: var(--cobalt);
+}
+
+.cv-preview-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--paper-ink);
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(13, 14, 20, 0.25);
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.cv-preview-link:hover {
+  color: var(--cobalt);
+  border-bottom-color: var(--cobalt);
+}
+
+.more-about-main {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.more-about-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.more-about-block {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+  padding: 24px 26px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px solid rgba(13, 14, 20, 0.08);
+  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.more-about-block:hover {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(22, 45, 255, 0.2);
+  box-shadow: 0 18px 42px rgba(13, 14, 20, 0.05);
+}
+
+.more-block-num {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--cobalt);
+  padding-top: 4px;
+}
+
+.more-block-content h3 {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: clamp(1.08rem, 1.45vw, 1.26rem);
+  letter-spacing: -0.015em;
+  color: var(--paper-ink);
+  margin-bottom: 8px;
+}
+
+.more-block-body {
+  font-size: clamp(0.98rem, 1.25vw, 1.08rem);
+  line-height: 1.62;
+  color: var(--paper-muted);
+  white-space: pre-line;
+}
+
+.focus-strip {
+  padding-top: 22px;
+  border-top: 1px solid var(--paper-line);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.focus-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--paper-muted);
+}
+
+.focus-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.focus-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(13, 14, 20, 0.11);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--paper-ink);
+}
+
+/* ==========================================================================
    SJEKKPUNKT / ADVARSEL — ATMOSFÆRISK FULLSKJERMS TERSKEL
    ========================================================================== */
 .checkpoint {
@@ -4344,9 +4573,20 @@ em {
   }
 
   .about-masthead,
-  .about-lower {
+  .about-lower,
+  .more-about-grid {
     grid-template-columns: 1fr;
     gap: 32px;
+  }
+
+  .more-about-aside {
+    position: static;
+  }
+
+  .more-about-block {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 20px;
   }
 
   .stat-split,

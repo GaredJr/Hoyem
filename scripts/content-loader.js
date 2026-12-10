@@ -1,8 +1,22 @@
 (() => {
   "use strict";
 
+  function isLocalEnvironment() {
+    const proto = window.location.protocol;
+    const host = (window.location.hostname || "").toLowerCase();
+    return (
+      proto === "file:" ||
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      host === "::1" ||
+      host === "[::1]" ||
+      host.endsWith(".local")
+    );
+  }
+
   const DRAFT_KEY = "hoyem_content_draft_v1";
-  const isEditMode = new URLSearchParams(window.location.search).has("edit");
+  const isLocalEnv = isLocalEnvironment();
+  const isEditMode = isLocalEnv && new URLSearchParams(window.location.search).has("edit");
 
   function deepClone(val) {
     if (Array.isArray(val)) return val.map(deepClone);
@@ -149,6 +163,12 @@
       }
     });
 
+    document.querySelectorAll("[data-edit-cv-href]").forEach((el) => {
+      const cvCfg = cfg.cv || {};
+      el.setAttribute("href", String(cvCfg.file || "assets/cv.pdf"));
+      el.setAttribute("download", String(cvCfg.downloadName || "Gard-Hoyem-CV.pdf"));
+    });
+
     document.querySelectorAll("[data-edit-stat]").forEach((el) => {
       const path = el.getAttribute("data-edit-stat");
       const stat = getByPath(cfg, path);
@@ -212,10 +232,10 @@
       "",
       "   TO ENKLE MÅTER Å REDIGERE PÅ:",
       "   1. I kodeeditoren: Endre verdiene under, lagre filen og last inn siden på nytt.",
-      "   2. Visuelt i nettleseren: Åpne `?edit` bak adressen (f.eks. index.html?edit),",
-      "      eller trykk ⌘K -> \"Rediger tekstinnhold\". Da kan du klikke rett på",
-      "      teksten på siden, bruke sidepanelet, og trykke «Lagre fil» eller",
-      "      «Last ned content.js» for å erstatte denne filen.",
+      "   2. Visuelt i nettleseren (kun lokalt på localhost / file://): Åpne `?edit`",
+      "      bak adressen eller trykk ⌘K -> \"Rediger tekstinnhold\" før du pusher",
+      "      til GitHub. Da kan du klikke rett på teksten, bruke sidepanelet og",
+      "      trykke «Lagre fil» eller «Last ned» for å oppdatere content.js.",
       "   ============================================================================ */",
       "",
       `window.SITE_CONTENT = ${JSON.stringify(target, null, 2)};`,
@@ -227,6 +247,7 @@
   let editorLoading = false;
 
   function openEditor() {
+    if (!isLocalEnv) return;
     if (typeof window.__mountHoyemEditor === "function") {
       window.__mountHoyemEditor();
       return;
@@ -253,34 +274,42 @@
 
   applyContent(data, { skipScrubbed: true });
 
-  window.__hoyemContent = {
-    draftKey: DRAFT_KEY,
+  const publicApi = {
+    isLocalEnv,
     isEditMode,
     get() {
       return data;
     },
-    getPublished() {
-      return deepClone(publishedData);
-    },
     getByPath(path) {
       return getByPath(data, path);
-    },
-    setPath(path, value) {
-      setByPath(data, path, value);
-    },
-    replaceAll(nextObj) {
-      data = mergeDeep(publishedData, nextObj);
-      applyContent(data, { skipScrubbed: false });
-      return data;
-    },
-    applyContent(options) {
-      applyContent(data, options);
-    },
-    serializeToContentJs() {
-      return serializeToContentJs(data);
-    },
-    openEditor
+    }
   };
+
+  if (isLocalEnv) {
+    Object.assign(publicApi, {
+      draftKey: DRAFT_KEY,
+      getPublished() {
+        return deepClone(publishedData);
+      },
+      setPath(path, value) {
+        setByPath(data, path, value);
+      },
+      replaceAll(nextObj) {
+        data = mergeDeep(publishedData, nextObj);
+        applyContent(data, { skipScrubbed: false });
+        return data;
+      },
+      applyContent(options) {
+        applyContent(data, options);
+      },
+      serializeToContentJs() {
+        return serializeToContentJs(data);
+      },
+      openEditor
+    });
+  }
+
+  window.__hoyemContent = publicApi;
 
   if (isEditMode) {
     if (document.readyState === "loading") {

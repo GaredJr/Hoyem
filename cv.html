@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CV · Gard Hvidsten Høyem</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script defer src="content.js"></script>
+  <style>
+    @font-face {
+      font-family: "Lemon";
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+      src: url("fonts/Lemon Milk Pro Bold.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Instrument Sans Variable";
+      font-style: normal;
+      font-display: swap;
+      font-weight: 400 700;
+      src: url("fonts/instrument-sans-latin-ext-standard-normal.woff2") format("woff2-variations");
+      unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+    }
+    @font-face {
+      font-family: "Instrument Sans Variable";
+      font-style: normal;
+      font-display: swap;
+      font-weight: 400 700;
+      src: url("fonts/instrument-sans-latin-standard-normal.woff2") format("woff2-variations");
+      unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+    }
+    @font-face {
+      font-family: "Instrument Serif";
+      font-style: italic;
+      font-weight: 400;
+      font-display: swap;
+      src: url("fonts/instrument-serif-latin-ext-400-italic.woff2") format("woff2");
+      unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+    }
+    @font-face {
+      font-family: "Instrument Serif";
+      font-style: italic;
+      font-weight: 400;
+      font-display: swap;
+      src: url("fonts/instrument-serif-latin-400-italic.woff2") format("woff2");
+      unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+    }
+    @font-face {
+      font-family: "JetBrains Mono Variable";
+      font-style: normal;
+      font-display: swap;
+      font-weight: 400 700;
+      src: url("fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2-variations");
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #0c0e14;
+      --paper: #ffffff;
+      --ink: #11131a;
+      --muted: #4b5060;
+      --line: #e2e4ec;
+      --cobalt: #162dff;
+      --cyan: #38f2ff;
+      --tint: #f4f5f9;
+      --font-display: "Lemon", system-ui, sans-serif;
+      --font-sans: "Instrument Sans Variable", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: "Instrument Serif", Georgia, serif;
+      --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background: #131621;
+      -webkit-font-smoothing: antialiased;
+      padding: 20px 14px 42px;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .cv-toolbar {
+      max-width: 210mm;
+      margin: 0 auto 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #f4f3ee;
+    }
+
+    .cv-toolbar-left,
+    .cv-toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tb-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.07);
+      color: #f4f3ee;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tb-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .tb-btn.is-primary {
+      background: #f4f3ee;
+      border-color: #f4f3ee;
+      color: #0b0d14;
+      font-weight: 700;
+    }
+
+    .tb-btn.is-primary:hover {
+      background: #38f2ff;
+      border-color: #38f2ff;
+    }
+
+    .cv-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      background: var(--paper);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .cv-header {
+      background: var(--bg);
+      color: #f4f3ee;
+      padding: 13mm 15mm 11mm;
+      border-bottom: 4px solid var(--cobalt);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 18px;
+    }
+
+    .cv-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 8.5pt;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .cv-name {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 24pt;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+    }
+
+    .cv-role {
+      margin-top: 6px;
+      font-size: 10.5pt;
+      color: rgba(244, 243, 238, 0.82);
+      font-weight: 500;
+    }
+
+    .cv-meta {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+      font-family: var(--font-mono);
+      font-size: 8.4pt;
+      color: rgba(244, 243, 238, 0.86);
+      text-align: right;
+    }
+
+    .cv-meta a {
+      border-bottom: 1px solid rgba(56, 242, 255, 0.35);
+    }
+
+    .cv-body {
+      padding: 9mm 15mm 8mm;
+      display: flex;
+      flex-direction: column;
+      gap: 7mm;
+      flex: 1;
+    }
+
+    .cv-summary {
+      padding: 9px 14px;
+      border-left: 3px solid var(--cobalt);
+      background: var(--tint);
+      font-size: 9.6pt;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+
+    .cv-cols {
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.78fr);
+      gap: 10mm;
+      align-items: start;
+      flex: 1;
+    }
+
+    .cv-sec-title {
+      font-family: var(--font-mono);
+      font-size: 8.2pt;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cobalt);
+      padding-bottom: 4px;
+      margin-bottom: 8px;
+      border-bottom: 1.5px solid var(--line);
+    }
+
+    .cv-col-left,
+    .cv-col-right {
+      display: flex;
+      flex-direction: column;
+      gap: 6.5mm;
+    }
+
+    .cv-item {
+      padding-bottom: 7px;
+      margin-bottom: 7px;
+      border-bottom: 1px solid #eef0f6;
+    }
+
+    .cv-item:last-child {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .cv-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .cv-item-title {
+      font-weight: 700;
+      font-size: 10pt;
+      color: var(--ink);
+    }
+
+    .cv-item-meta {
+      font-family: var(--font-mono);
+      font-size: 7.8pt;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .cv-item-desc {
+      margin-top: 2px;
+      font-size: 9.1pt;
+      line-height: 1.44;
+      color: var(--muted);
+    }
+
+    .cv-item-sub {
+      margin-top: 2px;
+      font-family: var(--font-mono);
+      font-size: 7.8pt;
+      color: var(--cobalt);
+    }
+
+    .cv-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .cv-tag {
+      font-family: var(--font-mono);
+      font-size: 7.8pt;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--tint);
+      border: 1px solid var(--line);
+      color: var(--ink);
+    }
+
+    .cv-tl {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cv-tl li {
+      display: grid;
+      grid-template-columns: 62px 1fr;
+      gap: 8px;
+      font-size: 8.9pt;
+      line-height: 1.35;
+    }
+
+    .cv-tl-k {
+      font-family: var(--font-mono);
+      font-size: 7.6pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--cobalt);
+      padding-top: 1px;
+    }
+
+    .cv-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 9pt;
+      color: var(--muted);
+    }
+
+    .cv-list strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .cv-footer {
+      margin-top: auto;
+      padding: 6mm 15mm 8mm;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 7.8pt;
+      color: var(--muted);
+    }
+
+    @media screen and (max-width: 860px) {
+      .cv-sheet {
+        width: 100%;
+        min-height: auto;
+      }
+      .cv-header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 22px 20px;
+      }
+      .cv-meta {
+        align-items: flex-start;
+        text-align: left;
+      }
+      .cv-body {
+        padding: 20px;
+      }
+      .cv-cols {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .cv-footer {
+        padding: 14px 20px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+    }
+
+    @page {
+      size: A4;
+      margin: 0;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .cv-toolbar {
+        display: none !important;
+      }
+      .cv-sheet {
+        width: 210mm;
+        height: 297mm;
+        min-height: 297mm;
+        box-shadow: none;
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="cv-toolbar">
+    <div class="cv-toolbar-left">
+      <a class="tb-btn" href="index.html">← Tilbake til porteføljen</a>
+    </div>
+    <div class="cv-toolbar-right">
+      <a id="cv-direct-download" class="tb-btn is-primary" href="assets/cv.pdf" download="Gard-Hoyem-CV.pdf">Last ned PDF ↓</a>
+      <button type="button" class="tb-btn" onclick="window.print()">Skriv ut / Lagre ny PDF</button>
+    </div>
+  </div>
+
+  <main class="cv-sheet">
+    <header class="cv-header">
+      <div>
+        <span class="cv-eyebrow">CURRICULUM VITAE</span>
+        <h1 id="cv-name" class="cv-name">Gard Hvidsten Høyem</h1>
+        <p id="cv-role" class="cv-role">Utvikler · Søker lærlingplass i Oslo</p>
+      </div>
+      <ul id="cv-meta" class="cv-meta">
+        <li>Oslo, Norge · 18 år</li>
+        <li><a href="mailto:contact@hoyem.dev">contact@hoyem.dev</a></li>
+        <li><a href="https://hoyem.dev">hoyem.dev</a></li>
+        <li><a href="https://github.com/GaredJr">github.com/GaredJr</a></li>
+      </ul>
+    </header>
+
+    <div class="cv-body">
+      <p id="cv-summary" class="cv-summary">
+        18 år gammel utvikler fra Oslo med rundt ti års erfaring med programmering. Startet med ungdomskurs i Python som 9-åring, og har siden bygget apper, nettsider, spill, mods, fysiske ESP32-enheter og egne utviklerverktøy i Rust og TypeScript. Søker lærlingplass som utvikler.
+      </p>
+
+      <div class="cv-cols">
+        <div class="cv-col-left">
+          <section aria-labelledby="cv-projects-h">
+            <h2 id="cv-projects-h" class="cv-sec-title">Utvalgte prosjekter</h2>
+            <div id="cv-projects">
+              <div class="cv-item">
+                <div class="cv-item-top">
+                  <span class="cv-item-title">Managetic</span>
+                  <span class="cv-item-meta">managetic.app</span>
+                </div>
+                <p class="cv-item-desc">Programvare for vakter, timer og bedriftshverdag — startet ut fra egne erfaringer i butikk.</p>
+              </div>
+              <div class="cv-item">
+                <div class="cv-item-top">
+                  <span class="cv-item-title">Vortex</span>
+                  <span class="cv-item-meta">Rust</span>
+                </div>
+                <p class="cv-item-desc">Eget programmeringsspråk bygget i Rust med lexer, parser og evaluator.</p>
+              </div>
+              <div class="cv-item">
+                <div class="cv-item-top">
+                  <span class="cv-item-title">Zero IDE</span>
+                  <span class="cv-item-meta">Rust · TypeScript</span>
+                </div>
+                <p class="cv-item-desc">Skrivebordsredigerer for kode med egen støtte for Vortex og temaer.</p>
+              </div>
+              <div class="cv-item">
+                <div class="cv-item-top">
+                  <span class="cv-item-title">gESP Zero</span>
+                  <span class="cv-item-meta">ESP32 · OLED · 3D-print</span>
+                </div>
+                <p class="cv-item-desc">Lommemonitor i 3D-printet kabinett som overvåker enheter via USB-C på en liten OLED-skjerm.</p>
+              </div>
+              <div class="cv-item">
+                <div class="cv-item-top">
+                  <span class="cv-item-title">Blobdle</span>
+                  <span class="cv-item-meta">blobdle.com</span>
+                </div>
+                <p class="cv-item-desc">Nettspill der spillere triller en unik blob og sammenligner flaksen på dagens toppliste.</p>
+              </div>
+            </div>
+          </section>
+
+          <section aria-labelledby="cv-exp-h">
+            <h2 id="cv-exp-h" class="cv-sec-title">Arbeidserfaring</h2>
+            <div id="cv-experience">
+              <div class="cv-item">
+                <div class="cv-item-top">
+                  <span class="cv-item-title">Butikkmedarbeider — Rema 1000</span>
+                  <span class="cv-item-meta">4+ år</span>
+                </div>
+                <p class="cv-item-desc">Over fire års erfaring fra kundeservice, samarbeid og høyt tempo i butikk. Arbeidshverdagen og behovet for bedre interne bedriftssystemer ledet direkte til utviklingen av Managetic.</p>
+              </div>
+            </div>
+          </section>
+
+          <section id="cv-edu-sec" aria-labelledby="cv-edu-h" hidden>
+            <h2 id="cv-edu-h" class="cv-sec-title">Utdanning</h2>
+            <div id="cv-education"></div>
+          </section>
+        </div>
+
+        <div class="cv-col-right">
+          <section aria-labelledby="cv-skills-h">
+            <h2 id="cv-skills-h" class="cv-sec-title">Teknisk bredde</h2>
+            <div id="cv-skills" class="cv-tags">
+              <span class="cv-tag">Rust</span>
+              <span class="cv-tag">TypeScript / JavaScript</span>
+              <span class="cv-tag">Python</span>
+              <span class="cv-tag">HTML / CSS</span>
+              <span class="cv-tag">Apputvikling</span>
+              <span class="cv-tag">ESP32 &amp; 3D-print</span>
+              <span class="cv-tag">Git / GitHub</span>
+              <span class="cv-tag">PC-bygging</span>
+            </div>
+          </section>
+
+          <section aria-labelledby="cv-tl-h">
+            <h2 id="cv-tl-h" class="cv-sec-title">Tidslinje</h2>
+            <ol id="cv-timeline" class="cv-tl">
+              <li><span class="cv-tl-k">9 år</span><span>Første Python-kurs</span></li>
+              <li><span class="cv-tl-k">Ca. 10 år</span><span>Med programmering</span></li>
+              <li><span class="cv-tl-k">4+ år</span><span>Rema 1000</span></li>
+              <li><span class="cv-tl-k">Produkt</span><span>Managetic</span></li>
+              <li><span class="cv-tl-k">Nå</span><span>Søker lærlingplass</span></li>
+            </ol>
+          </section>
+
+          <section aria-labelledby="cv-lang-h">
+            <h2 id="cv-lang-h" class="cv-sec-title">Språk</h2>
+            <ul id="cv-languages" class="cv-list">
+              <li>Norsk (morsmål)</li>
+              <li>Engelsk</li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <footer class="cv-footer">
+      <span id="cv-footer-note">Referanser oppgis på forespørsel · Oppdatert desember 2026</span>
+      <span id="cv-footer-site">hoyem.dev</span>
+    </footer>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const cfg = window.SITE_CONTENT;
+      if (!cfg) return;
+      const cv = cfg.cv || {};
+      const contact = cfg.contact || {};
+
+      const setTxt = (id, v) => {
+        const el = document.getElementById(id);
+        if (el && v) el.textContent = v;
+      };
+
+      setTxt("cv-name", cv.fullName);
+      setTxt("cv-role", cv.role);
+      setTxt("cv-summary", cv.summary);
+      setTxt("cv-footer-note", cv.footerNote);
+      setTxt("cv-footer-site", cv.website);
+
+      const dl = document.getElementById("cv-direct-download");
+      if (dl) {
+        if (cv.file) dl.setAttribute("href", cv.file);
+        if (cv.downloadName) dl.setAttribute("download", cv.downloadName);
+      }
+
+      const metaEl = document.getElementById("cv-meta");
+      if (metaEl) {
+        metaEl.replaceChildren();
+        const addMeta = (text, href) => {
+          const li = document.createElement("li");
+          if (href) {
+            const a = document.createElement("a");
+            a.href = href;
+            a.textContent = text;
+            li.append(a);
+          } else {
+            li.textContent = text;
+          }
+          metaEl.append(li);
+        };
+        const locAge = [cv.location, cv.age].filter(Boolean).join(" · ");
+        if (locAge) addMeta(locAge);
+        if (contact.email) addMeta(contact.email, `mailto:${contact.email}`);
+        if (cv.phone) addMeta(cv.phone);
+        if (cv.website) addMeta(cv.website, cv.websiteUrl || "https://hoyem.dev");
+        if (contact.githubUrl) addMeta(contact.githubUrl.replace(/^https?:\/\//, ""), contact.githubUrl);
+        if (cv.linkedin) addMeta(cv.linkedin.replace(/^https?:\/\//, ""), cv.linkedin);
+      }
+
+      const projEl = document.getElementById("cv-projects");
+      if (projEl && cfg.projects) {
+        const list = [
+          { obj: cfg.projects.managetic, fallbackMeta: "managetic.app" },
+          { obj: cfg.projects.vortex, fallbackMeta: "Rust" },
+          { obj: cfg.projects.zero, fallbackMeta: "Rust · TypeScript" },
+          { obj: cfg.projects.gesp, fallbackMeta: "ESP32 · OLED · 3D-print" },
+          { obj: cfg.projects.blobdle, fallbackMeta: "blobdle.com" }
+        ].filter((x) => x.obj);
+
+        projEl.replaceChildren();
+        list.forEach(({ obj, fallbackMeta }) => {
+          const item = document.createElement("div");
+          item.className = "cv-item";
+
+          const top = document.createElement("div");
+          top.className = "cv-item-top";
+          const title = document.createElement("span");
+          title.className = "cv-item-title";
+          title.textContent = obj.title || "";
+          const meta = document.createElement("span");
+          meta.className = "cv-item-meta";
+          meta.textContent = (obj.ctaUrl && obj.ctaUrl.replace(/^https?:\/\//, "")) || (obj.playUrl && obj.playUrl.replace(/^https?:\/\//, "")) || obj.kicker || fallbackMeta;
+          top.append(title, meta);
+
+          const desc = document.createElement("p");
+          desc.className = "cv-item-desc";
+          desc.textContent = obj.lead || "";
+          item.append(top, desc);
+          projEl.append(item);
+        });
+      }
+
+      const expEl = document.getElementById("cv-experience");
+      if (expEl && Array.isArray(cv.experience) && cv.experience.length) {
+        expEl.replaceChildren();
+        cv.experience.forEach((e) => {
+          const item = document.createElement("div");
+          item.className = "cv-item";
+          const top = document.createElement("div");
+          top.className = "cv-item-top";
+          const title = document.createElement("span");
+          title.className = "cv-item-title";
+          title.textContent = [e.role, e.org].filter(Boolean).join(" — ");
+          const period = document.createElement("span");
+          period.className = "cv-item-meta";
+          period.textContent = e.period || "";
+          top.append(title, period);
+          const desc = document.createElement("p");
+          desc.className = "cv-item-desc";
+          desc.textContent = e.summary || "";
+          item.append(top, desc);
+          expEl.append(item);
+        });
+      }
+
+      const eduSec = document.getElementById("cv-edu-sec");
+      const eduEl = document.getElementById("cv-education");
+      if (eduSec && eduEl && Array.isArray(cv.education) && cv.education.length) {
+        eduSec.hidden = false;
+        eduEl.replaceChildren();
+        cv.education.forEach((ed) => {
+          const item = document.createElement("div");
+          item.className = "cv-item";
+          const top = document.createElement("div");
+          top.className = "cv-item-top";
+          const title = document.createElement("span");
+          title.className = "cv-item-title";
+          title.textContent = [ed.title, ed.school].filter(Boolean).join(" — ");
+          const period = document.createElement("span");
+          period.className = "cv-item-meta";
+          period.textContent = ed.period || "";
+          top.append(title, period);
+          item.append(top);
+          if (ed.summary) {
+            const desc = document.createElement("p");
+            desc.className = "cv-item-desc";
+            desc.textContent = ed.summary;
+            item.append(desc);
+          }
+          eduEl.append(item);
+        });
+      }
+
+      const skillsEl = document.getElementById("cv-skills");
+      if (skillsEl && Array.isArray(cv.skills) && cv.skills.length) {
+        skillsEl.replaceChildren();
+        cv.skills.forEach((s) => {
+          const span = document.createElement("span");
+          span.className = "cv-tag";
+          span.textContent = s;
+          skillsEl.append(span);
+        });
+      }
+
+      const tlEl = document.getElementById("cv-timeline");
+      if (tlEl && cfg.about && Array.isArray(cfg.about.timeline)) {
+        tlEl.replaceChildren();
+        cfg.about.timeline.forEach((t) => {
+          const li = document.createElement("li");
+          const k = document.createElement("span");
+          k.className = "cv-tl-k";
+          k.textContent = t.kicker || "";
+          const v = document.createElement("span");
+          v.textContent = t.text || "";
+          li.append(k, v);
+          tlEl.append(li);
+        });
+      }
+
+      const langEl = document.getElementById("cv-languages");
+      if (langEl && Array.isArray(cv.languages) && cv.languages.length) {
+        langEl.replaceChildren();
+        cv.languages.forEach((l) => {
+          const li = document.createElement("li");
+          li.textContent = l;
+          langEl.append(li);
+        });
+      }
+    });
+  </script>
+</body>
+</html>

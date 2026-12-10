@@ -1,8 +1,17 @@
 (() => {
   "use strict";
 
+  const proto = window.location.protocol;
+  const host = (window.location.hostname || "").toLowerCase();
+  const isLocal =
+    proto === "file:" ||
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    host === "::1" ||
+    host === "[::1]" ||
+    host.endsWith(".local");
   const api = window.__hoyemContent;
-  if (!api) return;
+  if (!isLocal || !api || !api.isLocalEnv || typeof api.openEditor !== "function") return;
 
   const MULTILINE_PATHS = new Set([
     "meta.description",
@@ -22,6 +31,11 @@
     "projects.blobdle.overviewLead",
     "about.lead",
     "about.body",
+    "moreAbout.intro",
+    "moreAbout.cvCardText",
+    "moreAbout.blocks.0.body",
+    "moreAbout.blocks.1.body",
+    "moreAbout.blocks.2.body",
     "checkpoint.leadAfter",
     "checkpoint.sub",
     "stats.satisfactory.caption",
@@ -30,7 +44,9 @@
     "stats.youtube.caption",
     "stats.python.caption",
     "toybox.description",
-    "contact.lead"
+    "contact.lead",
+    "cv.summary",
+    "cv.experience.0.summary"
   ]);
 
   const SCHEMA_GROUPS = [
@@ -65,7 +81,8 @@
         { path: "hero.sticker", label: "Klistremerke" },
         { path: "hero.ingress", label: "Ingress", type: "textarea" },
         { path: "hero.primaryCta", label: "Hovedknapp" },
-        { path: "hero.secondaryCta", label: "Sekundærlenke" }
+        { path: "hero.secondaryCta", label: "Sekundærlenke" },
+        { path: "hero.cvCta", label: "CV-nedlastingslenke" }
       ]
     },
     {
@@ -177,6 +194,43 @@
       ]
     },
     {
+      id: "moreAbout",
+      title: "Mer om meg",
+      open: false,
+      fields: [
+        { path: "moreAbout.kicker", label: "Overtekst" },
+        { path: "moreAbout.titleMain", label: "Overskrift del 1" },
+        { path: "moreAbout.titleEmphasis", label: "Overskrift del 2 (kursiv)" },
+        { path: "moreAbout.intro", label: "Innledning", type: "textarea" },
+        { subhead: "Tekstblokk 01" },
+        { path: "moreAbout.blocks.0.num", label: "Nummer" },
+        { path: "moreAbout.blocks.0.heading", label: "Overskrift" },
+        { path: "moreAbout.blocks.0.body", label: "Tekst", type: "textarea" },
+        { subhead: "Tekstblokk 02" },
+        { path: "moreAbout.blocks.1.num", label: "Nummer" },
+        { path: "moreAbout.blocks.1.heading", label: "Overskrift" },
+        { path: "moreAbout.blocks.1.body", label: "Tekst", type: "textarea" },
+        { subhead: "Tekstblokk 03" },
+        { path: "moreAbout.blocks.2.num", label: "Nummer" },
+        { path: "moreAbout.blocks.2.heading", label: "Overskrift" },
+        { path: "moreAbout.blocks.2.body", label: "Tekst", type: "textarea" },
+        { subhead: "Fokusområder (tags)" },
+        { path: "moreAbout.focusLabel", label: "Etikett" },
+        { path: "moreAbout.focusTags.0", label: "Tag 1" },
+        { path: "moreAbout.focusTags.1", label: "Tag 2" },
+        { path: "moreAbout.focusTags.2", label: "Tag 3" },
+        { path: "moreAbout.focusTags.3", label: "Tag 4" },
+        { path: "moreAbout.focusTags.4", label: "Tag 5" },
+        { path: "moreAbout.focusTags.5", label: "Tag 6" },
+        { subhead: "CV-kort" },
+        { path: "moreAbout.cvCardKicker", label: "Kort-overtekst" },
+        { path: "moreAbout.cvCardTitle", label: "Kort-overskrift" },
+        { path: "moreAbout.cvCardText", label: "Kort-beskrivelse", type: "textarea" },
+        { path: "moreAbout.cvDownloadLabel", label: "Last ned-knapp" },
+        { path: "moreAbout.cvPreviewLabel", label: "Forhåndsvis-lenke" }
+      ]
+    },
+    {
       id: "checkpoint",
       title: "Advarsel",
       open: false,
@@ -273,8 +327,30 @@
         { path: "contact.copiedFeedback", label: "Bekreftelsestekst" },
         { path: "contact.githubLabel", label: "GitHub-lenketekst" },
         { path: "contact.githubUrl", label: "GitHub-URL" },
+        { path: "contact.cvLabel", label: "CV-lenketekst i bunntekst" },
         { path: "contact.backToTop", label: "Tilbake til toppen" },
         { path: "contact.updated", label: "Oppdateringsdato" }
+      ]
+    },
+    {
+      id: "cv",
+      title: "CV (PDF & forhåndsvisning)",
+      open: false,
+      fields: [
+        { path: "cv.fullName", label: "Fullt navn" },
+        { path: "cv.role", label: "Tittel / rolle" },
+        { path: "cv.location", label: "Sted" },
+        { path: "cv.age", label: "Alder" },
+        { path: "cv.website", label: "Nettside" },
+        { path: "cv.phone", label: "Telefon (valgfri)" },
+        { path: "cv.linkedin", label: "LinkedIn-URL (valgfri)" },
+        { path: "cv.summary", label: "Kort sammendrag", type: "textarea" },
+        { subhead: "Arbeidserfaring" },
+        { path: "cv.experience.0.role", label: "Stilling" },
+        { path: "cv.experience.0.org", label: "Bedrift" },
+        { path: "cv.experience.0.period", label: "Periode" },
+        { path: "cv.experience.0.summary", label: "Beskrivelse", type: "textarea" },
+        { path: "cv.footerNote", label: "Bunntekst i CV" }
       ]
     }
   ];

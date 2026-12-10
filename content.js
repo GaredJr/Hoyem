@@ -5,10 +5,11 @@
 
    TO ENKLE MÅTER Å REDIGERE PÅ:
    1. I kodeeditoren: Endre verdiene under, lagre filen og last inn siden på nytt.
-   2. Visuelt i nettleseren: Åpne `?edit` bak adressen (f.eks. index.html?edit),
-      eller trykk ⌘K -> "Rediger tekstinnhold". Da kan du klikke rett på
-      teksten på siden, bruke sidepanelet, og trykke «Lagre fil» eller
-      «Last ned content.js» for å erstatte denne filen.
+   2. Visuelt i nettleseren (kun lokalt på localhost / file://): Åpne `?edit`
+      bak adressen eller trykk ⌘K -> "Rediger tekstinnhold" før du pusher
+      til GitHub. Da kan du klikke rett på teksten, bruke sidepanelet og
+      trykke «Lagre fil» eller «Last ned» for å oppdatere denne filen.
+      På det publiserte domenet er ?edit automatisk deaktivert.
    ============================================================================ */
 
 window.SITE_CONTENT = {
@@ -34,7 +35,8 @@ window.SITE_CONTENT = {
     "sticker": "Åpen for lærlingplass",
     "ingress": "Jeg har programmert i ti år: apper, spill, maskinvare og verktøyene til å lage dem. Nå leter jeg etter en lærlingplass som utvikler.",
     "primaryCta": "Se prosjektene",
-    "secondaryCta": "Kontakt meg"
+    "secondaryCta": "Kontakt meg",
+    "cvCta": "Last ned CV"
   },
   "facts": {
     "marquee": "GARD HØYEM · OSLO · 18 · SØKER LÆRLINGPLASS SOM UTVIKLER · APPER · SPILL · HARDWARE ·",
@@ -147,6 +149,43 @@ window.SITE_CONTENT = {
       }
     ]
   },
+  "moreAbout": {
+    "kicker": "Bak koden",
+    "titleMain": "Litt mer",
+    "titleEmphasis": "om meg.",
+    "intro": "Her har du litt mer om hvordan jeg jobber, hva jeg liker å bygge, og hva jeg ser etter videre.",
+    "blocks": [
+      {
+        "num": "01",
+        "heading": "Hvordan jeg jobber og lærer",
+        "body": "Det startet med et ungdomskurs i Python da jeg var ni år, og siden har nysgjerrigheten drevet resten — fra PC-bygging og spill til egne verktøy i Rust og TypeScript. Jeg lærer best av å bygge ekte prosjekter fra bunnen av til ting faktisk fungerer."
+      },
+      {
+        "num": "02",
+        "heading": "Erfaring fra Rema 1000",
+        "body": "Over fire år i butikk lærte meg å holde tempoet oppe, ta ansvar når det koker og samarbeide med folk i alle aldre. Det var også irritasjonen over dårlige interne systemer på jobb som fikk meg til å bygge Managetic."
+      },
+      {
+        "num": "03",
+        "heading": "Hva jeg ser etter nå",
+        "body": "Nå leter jeg etter en lærlingplass som utvikler i Oslo hvor jeg kan bidra på ekte produkter, lære av flinke folk og ta ansvar fra dag én — enten det er web, apper, systemprogrammering eller et sted midt imellom."
+      }
+    ],
+    "focusLabel": "Ting jeg liker å jobbe med",
+    "focusTags": [
+      "Rust & verktøy",
+      "TypeScript & web",
+      "Apper & produkt",
+      "ESP32 & maskinvare",
+      "Spill & prosedyrell matte",
+      "PC-bygging"
+    ],
+    "cvCardKicker": "CV · PDF",
+    "cvCardTitle": "Enkel oversikt på én side",
+    "cvCardText": "Last ned CV-en direkte som PDF, eller åpne den utskriftsvennlige versjonen.",
+    "cvDownloadLabel": "Last ned CV (PDF)",
+    "cvPreviewLabel": "Forhåndsvis CV"
+  },
   "checkpoint": {
     "stamp": "ADVARSEL",
     "titleMain": "Stoppppp!",
@@ -236,7 +275,45 @@ window.SITE_CONTENT = {
     "copiedFeedback": "E-posten er kopiert.",
     "githubLabel": "GitHub ↗",
     "githubUrl": "https://github.com/GaredJr",
+    "cvLabel": "CV (PDF) ↓",
     "backToTop": "Tilbake til toppen ↑",
     "updated": "Sist oppdatert: desember 2026"
+  },
+  "cv": {
+    "file": "assets/cv.pdf",
+    "downloadName": "Gard-Hoyem-CV.pdf",
+    "fullName": "Gard Hvidsten Høyem",
+    "role": "Utvikler · Søker lærlingplass i Oslo",
+    "location": "Oslo, Norge",
+    "age": "18 år",
+    "website": "hoyem.dev",
+    "websiteUrl": "https://hoyem.dev",
+    "phone": "",
+    "linkedin": "",
+    "summary": "18 år gammel utvikler fra Oslo med rundt ti års erfaring med programmering. Startet med ungdomskurs i Python som 9-åring, og har siden bygget apper, nettsider, spill, mods, fysiske ESP32-enheter og egne utviklerverktøy i Rust og TypeScript. Søker lærlingplass som utvikler.",
+    "experience": [
+      {
+        "role": "Butikkmedarbeider",
+        "org": "Rema 1000",
+        "period": "4+ år",
+        "summary": "Over fire års erfaring fra kundeservice, samarbeid og høyt tempo i butikk. Arbeidshverdagen og behovet for bedre interne bedriftssystemer ledet direkte til utviklingen av Managetic."
+      }
+    ],
+    "skills": [
+      "Rust",
+      "TypeScript / JavaScript",
+      "Python",
+      "HTML / CSS",
+      "Apputvikling",
+      "ESP32 & 3D-print",
+      "Git / GitHub",
+      "PC-bygging"
+    ],
+    "education": [],
+    "languages": [
+      "Norsk (morsmål)",
+      "Engelsk"
+    ],
+    "footerNote": "Referanser oppgis på forespørsel · Oppdatert desember 2026"
   }
 };
