@@ -17,6 +17,7 @@
 
   if (hasGsap) {
     window.gsap.registerPlugin(window.ScrollTrigger);
+    window.ScrollTrigger.config({ ignoreMobileResize: true });
   }
 
   let motionPaused = reducedQuery.matches;
@@ -258,7 +259,7 @@
       vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
 
       bool isLandscape = u_res.x > u_res.y;
-      vec2 centerOffset = isLandscape ? vec2(0.36, 0.02) : vec2(0.0, -0.32);
+      vec2 centerOffset = isLandscape ? vec2(0.36, 0.02) : vec2(0.0, -0.16);
       vec2 glowP = p - centerOffset;
 
       vec3 bgVoid = vec3(0.027, 0.031, 0.051);
@@ -273,7 +274,7 @@
         col += vec3(0.22, 0.9, 1.0) * ringGlow;
       }
 
-      float camZ = (isLandscape ? 5.15 : 6.15) - u_scroll * 0.95;
+      float camZ = (isLandscape ? 5.15 : 5.75) - u_scroll * 0.95;
       vec3 ro = vec3(0.0, 0.0, camZ);
       vec3 rd = normalize(vec3(glowP, -1.78));
 
@@ -559,13 +560,28 @@
   }
 
   function scrollToTarget(target, duration = 0.75) {
+    let offset = 0;
+    const el = typeof target === "string"
+      ? document.querySelector(target)
+      : (target instanceof Element ? target : null);
+    if (el && el.id !== "top") {
+      const mastH = mastEl ? mastEl.offsetHeight : 60;
+      if (window.innerWidth <= 960 && el.classList.contains("slide")) {
+        const hudEl = document.querySelector(".gallery-hud");
+        const hudH = hudEl ? hudEl.offsetHeight : 80;
+        offset = -(mastH + hudH - 2);
+      } else if (el.id === "om-meg" || el.id === "mer-om-meg") {
+        offset = -mastH;
+      }
+    }
+
     if (lenis && !motionPaused) {
-      lenis.scrollTo(target, { duration, offset: 0 });
+      lenis.scrollTo(target, { duration, offset });
     } else if (typeof target === "number") {
       window.scrollTo({ top: target, behavior: motionPaused ? "auto" : "smooth" });
-    } else {
-      const el = typeof target === "string" ? document.querySelector(target) : target;
-      if (el) el.scrollIntoView({ behavior: motionPaused ? "auto" : "smooth" });
+    } else if (el) {
+      const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY + offset);
+      window.scrollTo({ top, behavior: motionPaused ? "auto" : "smooth" });
     }
   }
 
@@ -593,6 +609,13 @@
     lastPX: 0, lastPY: 0
   };
 
+  function getStickerBounds() {
+    if (window.innerWidth <= 640) {
+      return { minX: -28, maxX: Math.max(80, window.innerWidth - 250), minY: -70, maxY: 90 };
+    }
+    return { minX: -220, maxX: 180, minY: -90, maxY: 140 };
+  }
+
   function applyStickerTransform() {
     if (!sticker) return;
     sticker.style.transform = `translate3d(${stickerPhys.x.toFixed(1)}px, ${stickerPhys.y.toFixed(1)}px, 0) rotate(${stickerPhys.rot.toFixed(1)}deg)`;
@@ -617,6 +640,7 @@
 
     sticker.addEventListener("pointermove", (e) => {
       if (!stickerPhys.dragging) return;
+      const b = getStickerBounds();
       const dx = e.clientX - stickerPhys.startPX;
       const dy = e.clientY - stickerPhys.startPY;
       stickerPhys.moved = Math.max(stickerPhys.moved, Math.hypot(dx, dy));
@@ -625,8 +649,8 @@
       stickerPhys.lastPX = e.clientX;
       stickerPhys.lastPY = e.clientY;
 
-      stickerPhys.x = Math.max(-220, Math.min(180, stickerPhys.startX + dx));
-      stickerPhys.y = Math.max(-90, Math.min(140, stickerPhys.startY + dy));
+      stickerPhys.x = Math.max(b.minX, Math.min(b.maxX, stickerPhys.startX + dx));
+      stickerPhys.y = Math.max(b.minY, Math.min(b.maxY, stickerPhys.startY + dy));
       stickerPhys.rot = Math.max(-20, Math.min(20, -4 + stickerPhys.vx * 1.15));
       applyStickerTransform();
     });
@@ -649,19 +673,20 @@
 
   function stepStickerPhysics() {
     if (!sticker || stickerPhys.dragging || motionPaused) return;
+    const b = getStickerBounds();
     if (Math.abs(stickerPhys.vx) > 0.08 || Math.abs(stickerPhys.vy) > 0.08) {
       stickerPhys.x += stickerPhys.vx;
       stickerPhys.y += stickerPhys.vy;
       stickerPhys.vx *= 0.91;
       stickerPhys.vy *= 0.91;
 
-      if (stickerPhys.x < -220 || stickerPhys.x > 180) {
-        stickerPhys.x = Math.max(-220, Math.min(180, stickerPhys.x));
+      if (stickerPhys.x < b.minX || stickerPhys.x > b.maxX) {
+        stickerPhys.x = Math.max(b.minX, Math.min(b.maxX, stickerPhys.x));
         stickerPhys.vx *= -0.6;
         playSound("pop");
       }
-      if (stickerPhys.y < -90 || stickerPhys.y > 140) {
-        stickerPhys.y = Math.max(-90, Math.min(140, stickerPhys.y));
+      if (stickerPhys.y < b.minY || stickerPhys.y > b.maxY) {
+        stickerPhys.y = Math.max(b.minY, Math.min(b.maxY, stickerPhys.y));
         stickerPhys.vy *= -0.6;
         playSound("pop");
       }
@@ -1033,6 +1058,7 @@
   const chapterRailEl = document.getElementById("chapter-rail");
   const railItems = Array.from(document.querySelectorAll("#chapter-rail .rail-item"));
   const mastNavLinks = Array.from(document.querySelectorAll(".mast-nav a"));
+  const drawerNavLinks = Array.from(document.querySelectorAll(".mobile-drawer-nav a[data-drawer-nav]"));
   const statSceneEls = Array.from(document.querySelectorAll(".stat-scene"));
   const surfaceSections = [
     { el: document.getElementById("hero"), surface: "dark", nav: null },
@@ -1086,6 +1112,9 @@
     mastNavLinks.forEach((a) => {
       a.classList.toggle("is-active", a.dataset.nav === activeNav);
     });
+    drawerNavLinks.forEach((a) => {
+      a.classList.toggle("is-active", a.dataset.drawerNav === activeNav);
+    });
     if (mastNavIndicator) {
       const activeLink = mastNavLinks.find((a) => a.dataset.nav === activeNav);
       if (activeLink && activeLink.offsetWidth > 0) {
@@ -1138,14 +1167,14 @@
         });
       });
 
-      // Scrubbed word-by-word reading reveal in light #om-meg
+      // Scrubbed word-by-word reading reveal in light #om-meg (per paragraph for tall mobile viewports)
       const wordScrubBlocks = document.querySelectorAll("[data-word-scrub]");
-      const allScrubWords = [];
       wordScrubBlocks.forEach((p) => {
         const text = (p.textContent || "").trim();
         if (!text) return;
         const words = text.split(/\s+/);
         p.replaceChildren();
+        const blockWords = [];
         words.forEach((w, idx) => {
           const span = document.createElement("span");
           span.className = "scrub-word";
@@ -1153,23 +1182,22 @@
           span.style.opacity = "0.24";
           p.append(span);
           if (idx < words.length - 1) p.append(" ");
-          allScrubWords.push(span);
+          blockWords.push(span);
         });
+        if (blockWords.length) {
+          window.gsap.to(blockWords, {
+            opacity: 1,
+            stagger: 0.04,
+            ease: "none",
+            scrollTrigger: {
+              trigger: p,
+              start: "top 92%",
+              end: "bottom 72%",
+              scrub: 0.45
+            }
+          });
+        }
       });
-
-      if (allScrubWords.length) {
-        window.gsap.to(allScrubWords, {
-          opacity: 1,
-          stagger: 0.04,
-          ease: "none",
-          scrollTrigger: {
-            trigger: "#om-meg",
-            start: "top 74%",
-            end: "center 38%",
-            scrub: 0.45
-          }
-        });
-      }
 
       // Entrance slide for Rema 1000 callout card
       const remaNote = document.getElementById("rema-note");
@@ -1622,17 +1650,45 @@
       };
     });
 
-    // Mobile vertical slide observer to keep ruler synced on 390px
+    // Mobile continuous vertical spotlight & ruler sync on ≤ 960px
     mm.add("(max-width: 960px)", () => {
-      slides.forEach((slide, idx) => {
-        window.ScrollTrigger.create({
-          trigger: slide,
-          start: "top 55%",
-          end: "bottom 45%",
-          onEnter: () => setGalleryUI(idx, idx / Math.max(1, slides.length - 1)),
-          onEnterBack: () => setGalleryUI(idx, idx / Math.max(1, slides.length - 1))
+      const track = document.getElementById("gallery-track");
+      if (!track || !slides.length) return;
+      const syncMobileGallery = () => {
+        if (galleryMode !== "focus") return;
+        const viewCenter = window.innerHeight * 0.48;
+        const centers = slides.map((s) => {
+          const r = s.getBoundingClientRect();
+          return r.top + r.height * 0.5;
         });
+        let p = 0;
+        if (centers.length > 1) {
+          if (viewCenter <= centers[0]) {
+            p = 0;
+          } else if (viewCenter >= centers[centers.length - 1]) {
+            p = 1;
+          } else {
+            for (let i = 0; i < centers.length - 1; i++) {
+              if (viewCenter >= centers[i] && viewCenter <= centers[i + 1]) {
+                const span = Math.max(1, centers[i + 1] - centers[i]);
+                const frac = (viewCenter - centers[i]) / span;
+                p = (i + frac) / (centers.length - 1);
+                break;
+              }
+            }
+          }
+        }
+        const idx = Math.max(0, Math.min(slides.length - 1, Math.round(p * (slides.length - 1))));
+        setGalleryUI(idx, p, { continuous: true });
+      };
+      window.ScrollTrigger.create({
+        trigger: track,
+        start: "top 65%",
+        end: "bottom 35%",
+        scrub: true,
+        onUpdate: syncMobileGallery
       });
+      syncMobileGallery();
     });
 
     window.ScrollTrigger.sort();
@@ -1642,6 +1698,10 @@
       document.fonts.ready.then(() => {
         window.ScrollTrigger.sort();
         window.ScrollTrigger.refresh();
+        const activeZero = zeroThemeBtns.find((b) => b.classList.contains("is-active"));
+        if (activeZero) positionZeroThumb(activeZero);
+        const activeToy = toyModeBtns.find((b) => b.classList.contains("is-active"));
+        if (activeToy) positionToyThumb(activeToy);
       });
     }
   }
@@ -1816,6 +1876,14 @@
   const zeroThemeBtns = Array.from(document.querySelectorAll(".zero-theme-btn"));
   const zeroAperture = document.getElementById("zero-aperture");
 
+  if (zeroAperture) {
+    zeroAperture.addEventListener("click", (e) => {
+      if (document.body.classList.contains("is-editing")) return;
+      if (e.target instanceof Element && e.target.closest("#zero-zoom-btn")) return;
+      openLightbox(zeroZoomBtn || zeroAperture);
+    });
+  }
+
   function positionZeroThumb(activeBtn) {
     if (!zeroThemeThumb || !activeBtn || !activeBtn.offsetWidth) return;
     zeroThemeThumb.style.width = `${activeBtn.offsetWidth}px`;
@@ -1878,12 +1946,26 @@
     }, { threshold: 0.05 }).observe(oledScopeEl);
   }
 
-  if (oledScopeEl && finePointer.matches) {
-    oledScopeEl.addEventListener("pointermove", (e) => {
+  if (oledScopeEl) {
+    const updateOledHover = (e) => {
       const r = oledScopeEl.getBoundingClientRect();
       oledHoverX = Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width)));
       drawOledScope();
+    };
+    oledScopeEl.addEventListener("pointerdown", updateOledHover, { passive: true });
+    oledScopeEl.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "mouse" || e.buttons > 0) updateOledHover(e);
     }, { passive: true });
+    oledScopeEl.addEventListener("pointerup", (e) => {
+      if (e.pointerType !== "mouse") {
+        oledHoverX = null;
+        drawOledScope();
+      }
+    });
+    oledScopeEl.addEventListener("pointercancel", () => {
+      oledHoverX = null;
+      drawOledScope();
+    });
     oledScopeEl.addEventListener("pointerleave", () => {
       oledHoverX = null;
       drawOledScope();
@@ -2394,20 +2476,30 @@
   }
 
   if (toyCanvas) {
-    toyCanvas.addEventListener("pointermove", (e) => {
+    const setToyPointer = (e) => {
       const r = toyCanvas.getBoundingClientRect();
       toyMX = Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width)));
       toyMY = Math.max(0, Math.min(1, (e.clientY - r.top) / Math.max(1, r.height)));
       toyHover = true;
       hideToyHint();
-    }, { passive: true });
+    };
+
+    toyCanvas.addEventListener("pointermove", setToyPointer, { passive: true });
 
     toyCanvas.addEventListener("pointerleave", () => {
       toyHover = false;
     });
 
-    toyCanvas.addEventListener("pointerdown", () => {
-      hideToyHint();
+    toyCanvas.addEventListener("pointerup", (e) => {
+      if (e.pointerType !== "mouse") toyHover = false;
+    });
+
+    toyCanvas.addEventListener("pointercancel", () => {
+      toyHover = false;
+    });
+
+    toyCanvas.addEventListener("pointerdown", (e) => {
+      setToyPointer(e);
       toyRipples.push({ x: toyMX, y: toyMY, born: shaderTime });
       if (toyRipples.length > 4) toyRipples.shift();
       if (toyMode === "swarm") {
@@ -3336,16 +3428,25 @@
 
   if (mobileMenuBtn) mobileMenuBtn.addEventListener("click", openMobileDrawer);
   if (mobileDrawerClose) mobileDrawerClose.addEventListener("click", () => closeMobileDrawer(true));
+  const drawerCmdBtn = document.getElementById("drawer-cmd-btn");
+  if (drawerCmdBtn) {
+    drawerCmdBtn.addEventListener("click", () => {
+      closeMobileDrawer(false);
+      window.setTimeout(() => openPalette(drawerCmdBtn), 180);
+    });
+  }
   drawerLinks.forEach((link) => {
     link.addEventListener("click", (e) => {
       const href = link.getAttribute("href");
-      e.preventDefault();
-      closeMobileDrawer(false);
       if (href && href.startsWith("#")) {
+        e.preventDefault();
+        closeMobileDrawer(false);
         const target = document.querySelector(href);
         if (target) {
           window.setTimeout(() => scrollToTarget(target, 0.75), 140);
         }
+      } else {
+        closeMobileDrawer(false);
       }
     });
   });

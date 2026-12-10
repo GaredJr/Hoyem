@@ -177,7 +177,7 @@ window.SITE_CONTENT = {
       "Business & Shopify",
       "Startups & innvirkning",
       "KI i utvikling",
-      "Rust & TypeScript",
+      "React, Next.js & TypeScript",
       "Fra idé til virkelighet"
     ],
     "cvCardKicker": "CV · PDF",
@@ -290,7 +290,7 @@ window.SITE_CONTENT = {
     "websiteUrl": "https://hoyem.dev",
     "phone": "",
     "linkedin": "",
-    "summary": "18 år gammel utvikler fra Oslo med rundt ti års erfaring med programmering. Startet med ungdomskurs i Python som 9-åring, og har siden bygget apper, nettsider, spill, mods, fysiske ESP32-enheter og egne utviklerverktøy i Rust og TypeScript. Søker lærlingplass som utvikler.",
+    "summary": "18 år gammel utvikler fra Oslo med rundt ti års erfaring med programmering. Startet med ungdomskurs i Python som 9-åring, og har siden bygget apper, nettsider i React og Next.js, spill i C#/Unity og Lua, mods, AI-systemer og fysiske ESP32-enheter. Søker lærlingplass som utvikler.",
     "experience": [
       {
         "role": "Butikkmedarbeider",
@@ -299,10 +299,41 @@ window.SITE_CONTENT = {
         "summary": "Over fire års erfaring fra kundeservice, samarbeid og høyt tempo i butikk. Arbeidshverdagen og behovet for bedre interne bedriftssystemer ledet direkte til utviklingen av Managetic."
       }
     ],
+    "projects": [
+      {
+        "title": "Managetic",
+        "meta": "managetic.app",
+        "desc": "Alle appene og programvarene du vil trenge for en bedrift, på ett sted — bygget ut fra egne erfaringer i butikk."
+      },
+      {
+        "title": "Vortex",
+        "meta": "Programmeringsspråk",
+        "desc": "Eget programmeringsspråk med lexer, parser og evaluator."
+      },
+      {
+        "title": "Zero IDE",
+        "meta": "TypeScript · Kodeeditor",
+        "desc": "Teksteditor for kode med egen støtte for Vortex og tilpassede temaer."
+      },
+      {
+        "title": "gESP Zero",
+        "meta": "ESP32 · OLED · 3D-print",
+        "desc": "Lommemonitor i 3D-printet kabinett som overvåker enheter via USB-C på en liten OLED-skjerm."
+      },
+      {
+        "title": "Blobdle",
+        "meta": "blobdle.com",
+        "desc": "Nettspill der spillere triller en unik blob og sammenligner flaksen på dagens toppliste."
+      }
+    ],
     "skills": [
-      "Rust",
+      "React",
+      "Next.js",
       "TypeScript / JavaScript",
+      "C# / Unity Development",
+      "Lua",
       "Python",
+      "AI-systemer",
       "HTML / CSS",
       "Apputvikling",
       "ESP32 & 3D-print",

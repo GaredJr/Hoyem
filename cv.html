@@ -445,7 +445,7 @@
 
     <div class="cv-body">
       <p id="cv-summary" class="cv-summary">
-        18 år gammel utvikler fra Oslo med rundt ti års erfaring med programmering. Startet med ungdomskurs i Python som 9-åring, og har siden bygget apper, nettsider, spill, mods, fysiske ESP32-enheter og egne utviklerverktøy i Rust og TypeScript. Søker lærlingplass som utvikler.
+        18 år gammel utvikler fra Oslo med rundt ti års erfaring med programmering. Startet med ungdomskurs i Python som 9-åring, og har siden bygget apper, nettsider i React og Next.js, spill i C#/Unity og Lua, mods, AI-systemer og fysiske ESP32-enheter. Søker lærlingplass som utvikler.
       </p>
 
       <div class="cv-cols">
@@ -458,21 +458,21 @@
                   <span class="cv-item-title">Managetic</span>
                   <span class="cv-item-meta">managetic.app</span>
                 </div>
-                <p class="cv-item-desc">Programvare for vakter, timer og bedriftshverdag — startet ut fra egne erfaringer i butikk.</p>
+                <p class="cv-item-desc">Alle appene og programvarene du vil trenge for en bedrift, på ett sted — bygget ut fra egne erfaringer i butikk.</p>
               </div>
               <div class="cv-item">
                 <div class="cv-item-top">
                   <span class="cv-item-title">Vortex</span>
-                  <span class="cv-item-meta">Rust</span>
+                  <span class="cv-item-meta">Programmeringsspråk</span>
                 </div>
-                <p class="cv-item-desc">Eget programmeringsspråk bygget i Rust med lexer, parser og evaluator.</p>
+                <p class="cv-item-desc">Eget programmeringsspråk med lexer, parser og evaluator.</p>
               </div>
               <div class="cv-item">
                 <div class="cv-item-top">
                   <span class="cv-item-title">Zero IDE</span>
-                  <span class="cv-item-meta">Rust · TypeScript</span>
+                  <span class="cv-item-meta">TypeScript · Kodeeditor</span>
                 </div>
-                <p class="cv-item-desc">Skrivebordsredigerer for kode med egen støtte for Vortex og temaer.</p>
+                <p class="cv-item-desc">Teksteditor for kode med egen støtte for Vortex og tilpassede temaer.</p>
               </div>
               <div class="cv-item">
                 <div class="cv-item-top">
@@ -512,11 +512,15 @@
 
         <div class="cv-col-right">
           <section aria-labelledby="cv-skills-h">
-            <h2 id="cv-skills-h" class="cv-sec-title">Teknisk bredde</h2>
+            <h2 id="cv-skills-h" class="cv-sec-title">Tech stack</h2>
             <div id="cv-skills" class="cv-tags">
-              <span class="cv-tag">Rust</span>
+              <span class="cv-tag">React</span>
+              <span class="cv-tag">Next.js</span>
               <span class="cv-tag">TypeScript / JavaScript</span>
+              <span class="cv-tag">C# / Unity Development</span>
+              <span class="cv-tag">Lua</span>
               <span class="cv-tag">Python</span>
+              <span class="cv-tag">AI-systemer</span>
               <span class="cv-tag">HTML / CSS</span>
               <span class="cv-tag">Apputvikling</span>
               <span class="cv-tag">ESP32 &amp; 3D-print</span>
@@ -602,11 +606,33 @@
       }
 
       const projEl = document.getElementById("cv-projects");
-      if (projEl && cfg.projects) {
+      if (projEl && Array.isArray(cv.projects) && cv.projects.length) {
+        projEl.replaceChildren();
+        cv.projects.forEach((proj) => {
+          const item = document.createElement("div");
+          item.className = "cv-item";
+
+          const top = document.createElement("div");
+          top.className = "cv-item-top";
+          const title = document.createElement("span");
+          title.className = "cv-item-title";
+          title.textContent = proj.title || "";
+          const meta = document.createElement("span");
+          meta.className = "cv-item-meta";
+          meta.textContent = proj.meta || "";
+          top.append(title, meta);
+
+          const desc = document.createElement("p");
+          desc.className = "cv-item-desc";
+          desc.textContent = proj.desc || "";
+          item.append(top, desc);
+          projEl.append(item);
+        });
+      } else if (projEl && cfg.projects) {
         const list = [
           { obj: cfg.projects.managetic, fallbackMeta: "managetic.app" },
-          { obj: cfg.projects.vortex, fallbackMeta: "Rust" },
-          { obj: cfg.projects.zero, fallbackMeta: "Rust · TypeScript" },
+          { obj: cfg.projects.vortex, fallbackMeta: "Programmeringsspråk" },
+          { obj: cfg.projects.zero, fallbackMeta: "TypeScript · Kodeeditor" },
           { obj: cfg.projects.gesp, fallbackMeta: "ESP32 · OLED · 3D-print" },
           { obj: cfg.projects.blobdle, fallbackMeta: "blobdle.com" }
         ].filter((x) => x.obj);
@@ -623,7 +649,7 @@
           title.textContent = obj.title || "";
           const meta = document.createElement("span");
           meta.className = "cv-item-meta";
-          meta.textContent = (obj.ctaUrl && obj.ctaUrl.replace(/^https?:\/\//, "")) || (obj.playUrl && obj.playUrl.replace(/^https?:\/\//, "")) || obj.kicker || fallbackMeta;
+          meta.textContent = (obj.ctaUrl && obj.ctaUrl.replace(/^https?:\/\//, "")) || (obj.playUrl && obj.playUrl.replace(/^https?:\/\//, "")) || fallbackMeta;
           top.append(title, meta);
 
           const desc = document.createElement("p");

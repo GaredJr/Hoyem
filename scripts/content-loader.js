@@ -144,6 +144,18 @@
       });
     });
 
+    document.querySelectorAll("[data-edit-list]").forEach((listEl) => {
+      const path = listEl.getAttribute("data-edit-list");
+      const items = getByPath(cfg, path);
+      if (!Array.isArray(items)) return;
+      listEl.replaceChildren();
+      items.forEach((item) => {
+        const li = document.createElement("li");
+        li.textContent = String(item);
+        listEl.append(li);
+      });
+    });
+
     document.querySelectorAll("[data-edit-href]").forEach((el) => {
       const path = el.getAttribute("data-edit-href");
       const val = getByPath(cfg, path);
