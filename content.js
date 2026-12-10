@@ -153,32 +153,32 @@ window.SITE_CONTENT = {
     "kicker": "Bak koden",
     "titleMain": "Litt mer",
     "titleEmphasis": "om meg.",
-    "intro": "Her har du litt mer om hvordan jeg jobber, hva jeg liker å bygge, og hva jeg ser etter videre.",
+    "intro": "Jeg har alltid vært kreativ og kjempegira på å lage nye ting — koding gjorde det mulig å bygge absolutt hva som helst og gjøre ideene mine til virkelighet.",
     "blocks": [
       {
         "num": "01",
-        "heading": "Hvordan jeg jobber og lærer",
-        "body": "Det startet med et ungdomskurs i Python da jeg var ni år, og siden har nysgjerrigheten drevet resten — fra PC-bygging og spill til egne verktøy i Rust og TypeScript. Jeg lærer best av å bygge ekte prosjekter fra bunnen av til ting faktisk fungerer."
+        "heading": "Kreativitet, koding og business",
+        "body": "Grunnen til at jeg begynte med koding og kreativt arbeid er at jeg alltid har elsket å finne på og bygge nye ting. Med koding kunne jeg lære meg å lage absolutt hva som helst og få ideene mine frem til virkelighet. Den samme gleden ligger bak interessen min for business: å få en idé og jobbe på et produkt er dritgøy i seg selv, og så er det ekstra kult at man faktisk kan tjene penger på det også. Jeg startet en Shopify-bedrift allerede i niende klasse på ungdomsskolen — og tjente bare noen hundre kroner før jeg la den ned — men lysten til å bygge egne produkter satt igjen."
       },
       {
         "num": "02",
-        "heading": "Erfaring fra Rema 1000",
-        "body": "Over fire år i butikk lærte meg å holde tempoet oppe, ta ansvar når det koker og samarbeide med folk i alle aldre. Det var også irritasjonen over dårlige interne systemer på jobb som fikk meg til å bygge Managetic."
+        "heading": "Hvorfor jeg sikter mot startups",
+        "body": "Derfor søker jeg lærlingplass hovedsakelig i startups, hvor jeg faktisk kan ha en reell innvirkning på det vi lager — og ikke bare sitte stille og vedlikeholde et allerede ferdigbygd system. Samtidig er jeg helt klar over at vedlikehold også er en stor og viktig del av jobben."
       },
       {
         "num": "03",
-        "heading": "Hva jeg ser etter nå",
-        "body": "Nå leter jeg etter en lærlingplass som utvikler i Oslo hvor jeg kan bidra på ekte produkter, lære av flinke folk og ta ansvar fra dag én — enten det er web, apper, systemprogrammering eller et sted midt imellom."
+        "heading": "KI som fremtidens utvikling",
+        "body": "Bølgen med KI har gjort det så mye raskere og enklere å få ideene mine ut i livet. Jeg har mye kunnskap om og stort engasjement for dette, og jeg er ikke redd for å mene at bruken av KI er fremtiden for utvikling — og at det er smart å satse på."
       }
     ],
     "focusLabel": "Ting jeg liker å jobbe med",
     "focusTags": [
-      "Rust & verktøy",
-      "TypeScript & web",
-      "Apper & produkt",
-      "ESP32 & maskinvare",
-      "Spill & prosedyrell matte",
-      "PC-bygging"
+      "Kreativ produktbygging",
+      "Business & Shopify",
+      "Startups & innvirkning",
+      "KI i utvikling",
+      "Rust & TypeScript",
+      "Fra idé til virkelighet"
     ],
     "cvCardKicker": "CV · PDF",
     "cvCardTitle": "Enkel oversikt på én side",

@@ -60,6 +60,21 @@ body.is-editing #mer-om-meg [data-edit]:focus {
   background-color: rgba(43, 66, 255, 0.12);
 }
 
+/* Mørkt obsidian CV-kort inne i #mer-om-meg trenger lyse cyan-linjer */
+body.is-editing #mer-om-meg .cv-card [data-edit] {
+  outline-color: rgba(56, 242, 255, 0.4);
+}
+
+body.is-editing #mer-om-meg .cv-card [data-edit]:hover {
+  outline-color: rgba(56, 242, 255, 0.85);
+  background-color: rgba(56, 242, 255, 0.12);
+}
+
+body.is-editing #mer-om-meg .cv-card [data-edit]:focus {
+  outline: 2px solid #38f2ff;
+  background-color: rgba(56, 242, 255, 0.18);
+}
+
 body.is-editing {
   padding-bottom: 76px;
 }

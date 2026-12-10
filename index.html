@@ -636,18 +636,44 @@
       </div>
     </section>
 
-    <!-- 03b / MER OM MEG — REDAKSJONELL FORKLARING + DIREKTE CV-NEDLASTING -->
+    <!-- 03b / MER OM MEG — REDAKSJONELL DOSSIER + SKULPTURELT CV-FOLIO -->
     <section id="mer-om-meg" class="more-about" aria-labelledby="more-about-heading">
-      <div class="more-about-grid">
-        <aside class="more-about-aside">
+      <div class="more-progress-rail" aria-hidden="true"><span id="more-progress-fill"></span></div>
+
+      <div class="more-about-head">
+        <div>
           <span class="more-about-kicker" data-edit="moreAbout.kicker">Bak koden</span>
           <h2 id="more-about-heading" class="more-about-title" data-reveal>
             <span class="r-mask"><span class="r-word" data-edit="moreAbout.titleMain">Litt mer</span></span>
             <span class="r-mask"><span class="r-word"><em data-edit="moreAbout.titleEmphasis">om meg.</em></span></span>
           </h2>
-          <p class="more-about-intro" data-edit="moreAbout.intro">Her har du litt mer om hvordan jeg jobber, hva jeg liker å bygge, og hva jeg ser etter videre.</p>
+        </div>
 
-          <div class="cv-card">
+        <div class="more-about-intro-wrap">
+          <p class="more-about-intro" data-edit="moreAbout.intro">Jeg har alltid vært kreativ og kjempegira på å lage nye ting — koding gjorde det mulig å bygge absolutt hva som helst og gjøre ideene mine til virkelighet.</p>
+        </div>
+      </div>
+
+      <div class="more-about-grid">
+        <aside class="more-about-aside">
+          <div class="cv-card" id="cv-dossier-card">
+            <span class="cv-sheen" aria-hidden="true"></span>
+
+            <div class="cv-mini-sheet" aria-hidden="true">
+              <div class="cv-mini-head">
+                <span class="cv-mini-name">GARD HVIDSTEN HØYEM</span>
+                <span class="cv-mini-badge">A4 · PDF</span>
+              </div>
+              <div class="cv-mini-cols">
+                <div class="cv-mini-col">
+                  <i></i><i></i><i></i>
+                </div>
+                <div class="cv-mini-col">
+                  <i></i><i></i>
+                </div>
+              </div>
+            </div>
+
             <span class="cv-card-kicker" data-edit="moreAbout.cvCardKicker">CV · PDF</span>
             <h3 class="cv-card-title" data-edit="moreAbout.cvCardTitle">Enkel oversikt på én side</h3>
             <p class="cv-card-text" data-edit="moreAbout.cvCardText">Last ned CV-en direkte som PDF, eller åpne den utskriftsvennlige versjonen.</p>
@@ -663,44 +689,49 @@
               </a>
             </div>
           </div>
+
+          <div class="more-chapter-live" aria-hidden="true">
+            <span id="more-active-num" class="more-active-num">01 / 03</span>
+            <span id="more-active-title" class="more-active-title">Kreativitet, koding og business</span>
+          </div>
         </aside>
 
         <div class="more-about-main">
           <div class="more-about-blocks">
-            <article class="more-about-block">
+            <article class="more-about-block is-active" data-more-chapter="0">
               <span class="more-block-num" data-edit="moreAbout.blocks.0.num">01</span>
               <div class="more-block-content">
-                <h3 data-edit="moreAbout.blocks.0.heading">Hvordan jeg jobber og lærer</h3>
-                <p class="more-block-body" data-edit="moreAbout.blocks.0.body">Det startet med et ungdomskurs i Python da jeg var ni år, og siden har nysgjerrigheten drevet resten — fra PC-bygging og spill til egne verktøy i Rust og TypeScript. Jeg lærer best av å bygge ekte prosjekter fra bunnen av til ting faktisk fungerer.</p>
+                <h3 data-edit="moreAbout.blocks.0.heading">Kreativitet, koding og business</h3>
+                <p class="more-block-body" data-edit="moreAbout.blocks.0.body">Grunnen til at jeg begynte med koding og kreativt arbeid er at jeg alltid har elsket å finne på og bygge nye ting. Med koding kunne jeg lære meg å lage absolutt hva som helst og få ideene mine frem til virkelighet. Den samme gleden ligger bak interessen min for business: å få en idé og jobbe på et produkt er dritgøy i seg selv, og så er det ekstra kult at man faktisk kan tjene penger på det også. Jeg startet en Shopify-bedrift allerede i niende klasse på ungdomsskolen — og tjente bare noen hundre kroner før jeg la den ned — men lysten til å bygge egne produkter satt igjen.</p>
               </div>
             </article>
 
-            <article class="more-about-block">
+            <article class="more-about-block" data-more-chapter="1">
               <span class="more-block-num" data-edit="moreAbout.blocks.1.num">02</span>
               <div class="more-block-content">
-                <h3 data-edit="moreAbout.blocks.1.heading">Erfaring fra Rema 1000</h3>
-                <p class="more-block-body" data-edit="moreAbout.blocks.1.body">Over fire år i butikk lærte meg å holde tempoet oppe, ta ansvar når det koker og samarbeide med folk i alle aldre. Det var også irritasjonen over dårlige interne systemer på jobb som fikk meg til å bygge Managetic.</p>
+                <h3 data-edit="moreAbout.blocks.1.heading">Hvorfor jeg sikter mot startups</h3>
+                <p class="more-block-body" data-edit="moreAbout.blocks.1.body">Derfor søker jeg lærlingplass hovedsakelig i startups, hvor jeg faktisk kan ha en reell innvirkning på det vi lager — og ikke bare sitte stille og vedlikeholde et allerede ferdigbygd system. Samtidig er jeg helt klar over at vedlikehold også er en stor og viktig del av jobben.</p>
               </div>
             </article>
 
-            <article class="more-about-block">
+            <article class="more-about-block" data-more-chapter="2">
               <span class="more-block-num" data-edit="moreAbout.blocks.2.num">03</span>
               <div class="more-block-content">
-                <h3 data-edit="moreAbout.blocks.2.heading">Hva jeg ser etter nå</h3>
-                <p class="more-block-body" data-edit="moreAbout.blocks.2.body">Nå leter jeg etter en lærlingplass som utvikler i Oslo hvor jeg kan bidra på ekte produkter, lære av flinke folk og ta ansvar fra dag én — enten det er web, apper, systemprogrammering eller et sted midt imellom.</p>
+                <h3 data-edit="moreAbout.blocks.2.heading">KI som fremtidens utvikling</h3>
+                <p class="more-block-body" data-edit="moreAbout.blocks.2.body">Bølgen med KI har gjort det så mye raskere og enklere å få ideene mine ut i livet. Jeg har mye kunnskap om og stort engasjement for dette, og jeg er ikke redd for å mene at bruken av KI er fremtiden for utvikling — og at det er smart å satse på.</p>
               </div>
             </article>
           </div>
 
           <div class="focus-strip">
             <span class="focus-label" data-edit="moreAbout.focusLabel">Ting jeg liker å jobbe med</span>
-            <div class="focus-tags">
-              <span class="focus-tag" data-edit="moreAbout.focusTags.0">Rust &amp; verktøy</span>
-              <span class="focus-tag" data-edit="moreAbout.focusTags.1">TypeScript &amp; web</span>
-              <span class="focus-tag" data-edit="moreAbout.focusTags.2">Apper &amp; produkt</span>
-              <span class="focus-tag" data-edit="moreAbout.focusTags.3">ESP32 &amp; maskinvare</span>
-              <span class="focus-tag" data-edit="moreAbout.focusTags.4">Spill &amp; prosedyrell matte</span>
-              <span class="focus-tag" data-edit="moreAbout.focusTags.5">PC-bygging</span>
+            <div class="focus-tags" role="group" aria-label="Ting jeg liker å jobbe med">
+              <button type="button" class="focus-tag" data-focus-chapter="0" aria-pressed="false"><span data-edit="moreAbout.focusTags.0">Kreativ produktbygging</span></button>
+              <button type="button" class="focus-tag" data-focus-chapter="0" aria-pressed="false"><span data-edit="moreAbout.focusTags.1">Business &amp; Shopify</span></button>
+              <button type="button" class="focus-tag" data-focus-chapter="1" aria-pressed="false"><span data-edit="moreAbout.focusTags.2">Startups &amp; innvirkning</span></button>
+              <button type="button" class="focus-tag" data-focus-chapter="2" aria-pressed="false"><span data-edit="moreAbout.focusTags.3">KI i utvikling</span></button>
+              <button type="button" class="focus-tag" data-focus-chapter="0" aria-pressed="false"><span data-edit="moreAbout.focusTags.4">Rust &amp; TypeScript</span></button>
+              <button type="button" class="focus-tag" data-focus-chapter="0" aria-pressed="false"><span data-edit="moreAbout.focusTags.5">Fra idé til virkelighet</span></button>
             </div>
           </div>
         </div>

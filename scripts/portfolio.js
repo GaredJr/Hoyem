@@ -725,13 +725,109 @@
     rulerTicksEl.appendChild(frag);
   }
 
-  function setGallerySpotlight(colorStr) {
-    if (galleryEl && colorStr) {
-      galleryEl.style.setProperty("--spot-color", colorStr);
+  const spotState = { r: 68, g: 92, b: 255, a: 0.28 };
+  let lastSpotTargetKey = "";
+
+  function hslaToRgba(h, s, l, a) {
+    const hue = (((h % 360) + 360) % 360) / 360;
+    const sat = Math.max(0, Math.min(1, s / 100));
+    const lig = Math.max(0, Math.min(1, l / 100));
+    if (sat === 0) {
+      const g = Math.round(lig * 255);
+      return [g, g, g, a];
     }
+    const q = lig < 0.5 ? lig * (1 + sat) : lig + sat - lig * sat;
+    const p = 2 * lig - q;
+    const hue2rgb = (t) => {
+      let x = t;
+      if (x < 0) x += 1;
+      if (x > 1) x -= 1;
+      if (x < 1 / 6) return p + (q - p) * 6 * x;
+      if (x < 1 / 2) return q;
+      if (x < 2 / 3) return p + (q - p) * (2 / 3 - x) * 6;
+      return p;
+    };
+    return [
+      Math.round(hue2rgb(hue + 1 / 3) * 255),
+      Math.round(hue2rgb(hue) * 255),
+      Math.round(hue2rgb(hue - 1 / 3) * 255),
+      a
+    ];
   }
 
-  function setGalleryUI(idx, progress) {
+  function parseColorToRgba(color) {
+    if (Array.isArray(color)) return color;
+    const str = String(color || "").trim();
+    const rgbMatch = str.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+    if (rgbMatch) {
+      return [Number(rgbMatch[1]), Number(rgbMatch[2]), Number(rgbMatch[3]), rgbMatch[4] !== undefined ? Number(rgbMatch[4]) : 1];
+    }
+    const hslMatch = str.match(/hsla?\(\s*([\d.]+)\s*,\s*([\d.]+)%\s*,\s*([\d.]+)%(?:\s*,\s*([\d.]+))?\s*\)/i);
+    if (hslMatch) {
+      return hslaToRgba(Number(hslMatch[1]), Number(hslMatch[2]), Number(hslMatch[3]), hslMatch[4] !== undefined ? Number(hslMatch[4]) : 1);
+    }
+    return [68, 92, 255, 0.28];
+  }
+
+  function applySpotColor() {
+    if (!galleryEl) return;
+    const r = Math.round(spotState.r);
+    const g = Math.round(spotState.g);
+    const b = Math.round(spotState.b);
+    const a = Math.max(0, Math.min(1, spotState.a));
+    galleryEl.style.setProperty("--spot-color", `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})`);
+    galleryEl.style.setProperty("--spot-ambient", `rgba(${r}, ${g}, ${b}, ${(a * 0.24).toFixed(3)})`);
+  }
+  applySpotColor();
+
+  function setGallerySpotlight(colorOrRgba, duration = 0.72) {
+    if (!galleryEl || !colorOrRgba) return;
+    const rgba = parseColorToRgba(colorOrRgba);
+    const r = Number.isFinite(rgba[0]) ? rgba[0] : 68;
+    const g = Number.isFinite(rgba[1]) ? rgba[1] : 92;
+    const b = Number.isFinite(rgba[2]) ? rgba[2] : 255;
+    const a = Number.isFinite(rgba[3]) ? rgba[3] : 0.28;
+    const key = `${r.toFixed(1)},${g.toFixed(1)},${b.toFixed(1)},${a.toFixed(3)}`;
+    if (key === lastSpotTargetKey) return;
+    lastSpotTargetKey = key;
+
+    if (!hasGsap || motionPaused || reducedQuery.matches || duration <= 0) {
+      spotState.r = r;
+      spotState.g = g;
+      spotState.b = b;
+      spotState.a = a;
+      applySpotColor();
+      return;
+    }
+
+    window.gsap.to(spotState, {
+      r, g, b, a,
+      duration,
+      ease: "power2.out",
+      overwrite: "auto",
+      onUpdate: applySpotColor
+    });
+  }
+
+  function getBlendedSpotlightAt(progress) {
+    const count = PROJECT_META.length;
+    if (!count) return [68, 92, 255, 0.28];
+    const t = Math.max(0, Math.min(1, progress)) * (count - 1);
+    const i0 = Math.floor(t);
+    const i1 = Math.min(count - 1, i0 + 1);
+    const frac = t - i0;
+    const s = frac * frac * (3 - 2 * frac);
+    const c0 = parseColorToRgba(PROJECT_META[i0].spot);
+    const c1 = parseColorToRgba(PROJECT_META[i1].spot);
+    return [
+      c0[0] + (c1[0] - c0[0]) * s,
+      c0[1] + (c1[1] - c0[1]) * s,
+      c0[2] + (c1[2] - c0[2]) * s,
+      c0[3] + (c1[3] - c0[3]) * s
+    ];
+  }
+
+  function setGalleryUI(idx, progress, opts = {}) {
     const clampedIdx = Math.max(0, Math.min(slides.length - 1, idx));
     const clampedP = Math.max(0, Math.min(1, progress));
     if (clampedIdx !== currentSlideIdx) {
@@ -751,8 +847,10 @@
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-selected", active ? "true" : "false");
     });
-    if (PROJECT_META[clampedIdx]) {
-      setGallerySpotlight(PROJECT_META[clampedIdx].spot);
+    if (opts.continuous) {
+      setGallerySpotlight(getBlendedSpotlightAt(clampedP), 0.26);
+    } else if (PROJECT_META[clampedIdx]) {
+      setGallerySpotlight(PROJECT_META[clampedIdx].spot, 0.75);
     }
     slides.forEach((s, i) => s.classList.toggle("is-current", i === clampedIdx));
     if (galleryPrevBtn) galleryPrevBtn.disabled = clampedIdx === 0;
@@ -803,7 +901,7 @@
         setGalleryMode("focus", idx);
         return;
       }
-      setGalleryUI(idx, ratio);
+      setGalleryUI(idx, ratio, { continuous: true });
       if (horizontalST && window.innerWidth > 960 && !reducedQuery.matches) {
         const y = horizontalST.start + (horizontalST.end - horizontalST.start) * ratio;
         if (lenis && !motionPaused) lenis.scrollTo(y, { immediate: true });
@@ -1089,20 +1187,61 @@
         });
       }
 
-      // Staggered editorial reveal for #mer-om-meg blocks (normal visits only)
-      const moreBlocks = document.querySelectorAll(".more-about-block");
-      if (moreBlocks.length && !editQuery) {
-        window.gsap.fromTo(moreBlocks, { y: 26, opacity: 0 }, {
-          y: 0,
-          opacity: 1,
-          duration: 0.65,
-          stagger: 0.1,
-          ease: "power3.out",
+      // Scrubbed reading rail + active chapter tracking + staggered reveal in #mer-om-meg
+      const moreProgressFill = document.getElementById("more-progress-fill");
+      const moreBlocks = Array.from(document.querySelectorAll(".more-about-block"));
+      const moreActiveNumEl = document.getElementById("more-active-num");
+      const moreActiveTitleEl = document.getElementById("more-active-title");
+
+      function setActiveMoreChapter(idx) {
+        const clamped = Math.max(0, Math.min(moreBlocks.length - 1, idx));
+        moreBlocks.forEach((b, i) => b.classList.toggle("is-active", i === clamped));
+        if (moreActiveNumEl && moreBlocks.length) {
+          moreActiveNumEl.textContent = `0${clamped + 1} / 0${moreBlocks.length}`;
+        }
+        if (moreActiveTitleEl && moreBlocks[clamped]) {
+          const h3 = moreBlocks[clamped].querySelector("h3");
+          if (h3) moreActiveTitleEl.textContent = h3.textContent || "";
+        }
+      }
+      window.__setActiveMoreChapter = setActiveMoreChapter;
+
+      if (moreProgressFill) {
+        window.gsap.to(moreProgressFill, {
+          scaleX: 1,
+          ease: "none",
           scrollTrigger: {
             trigger: "#mer-om-meg",
-            start: "top 80%",
-            once: true
+            start: "top 75%",
+            end: "bottom 65%",
+            scrub: 0.4
           }
+        });
+      }
+
+      if (moreBlocks.length) {
+        if (!editQuery) {
+          window.gsap.fromTo(moreBlocks, { y: 26, opacity: 0 }, {
+            y: 0,
+            opacity: 1,
+            duration: 0.65,
+            stagger: 0.1,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: "#mer-om-meg",
+              start: "top 80%",
+              once: true
+            }
+          });
+        }
+        moreBlocks.forEach((block, idx) => {
+          window.ScrollTrigger.create({
+            trigger: block,
+            start: "top 58%",
+            end: "bottom 42%",
+            onEnter: () => setActiveMoreChapter(idx),
+            onEnterBack: () => setActiveMoreChapter(idx)
+          });
         });
       }
 
@@ -1396,7 +1535,7 @@
             if (galleryMode !== "focus") return;
             const p = self.progress;
             const idx = Math.min(slides.length - 1, Math.round(p * (slides.length - 1)));
-            setGalleryUI(idx, p);
+            setGalleryUI(idx, p, { continuous: true });
 
             if (gridFloor) {
               gridFloor.style.backgroundPosition = `${(-p * 420).toFixed(1)}px 0px`;
@@ -1697,7 +1836,7 @@
       if (zeroChassis) zeroChassis.style.setProperty("--zero-accent", cfg.accent);
       if (zeroThemeChip) zeroThemeChip.textContent = cfg.badge;
       PROJECT_META[2].spot = cfg.spot;
-      setGallerySpotlight(cfg.spot);
+      setGallerySpotlight(cfg.spot, 0.65);
       playSound("tick");
     });
   });
@@ -1922,7 +2061,7 @@
 
     const spot = `hsla(${color[1]}, 86%, 58%, 0.28)`;
     PROJECT_META[4].spot = spot;
-    setGallerySpotlight(spot);
+    setGallerySpotlight(spot, 0.65);
 
     traitsEl.replaceChildren();
     [body[0], color[0], aura[0]].forEach((name, idx) => {
@@ -3009,6 +3148,25 @@
       });
     });
 
+    // Dark Obsidian CV Folio 3D tilt + pointer specular sheen & #mer-om-meg cross-highlight
+    const cvCardEl = document.getElementById("cv-dossier-card");
+    if (cvCardEl) {
+      cvCardEl.addEventListener("pointermove", (e) => {
+        if (motionPaused || document.body.classList.contains("is-editing")) return;
+        const r = cvCardEl.getBoundingClientRect();
+        const px = ((e.clientX - r.left) / Math.max(1, r.width)) * 100;
+        const py = ((e.clientY - r.top) / Math.max(1, r.height)) * 100;
+        const nx = px / 100 - 0.5;
+        const ny = py / 100 - 0.5;
+        cvCardEl.style.setProperty("--cvx", `${px.toFixed(1)}%`);
+        cvCardEl.style.setProperty("--cvy", `${py.toFixed(1)}%`);
+        cvCardEl.style.transform = `perspective(900px) rotateY(${(nx * 6).toFixed(2)}deg) rotateX(${(-ny * 5).toFixed(2)}deg)`;
+      }, { passive: true });
+      cvCardEl.addEventListener("pointerleave", () => {
+        cvCardEl.style.transform = "";
+      });
+    }
+
     if (cursorEl) {
       window.addEventListener("pointermove", (e) => {
         if (e.pointerType !== "mouse" || document.body.classList.contains("is-editing")) return;
@@ -3049,6 +3207,38 @@
       });
     }
   }
+
+  const moreChapterBlocks = Array.from(document.querySelectorAll(".more-about-block"));
+  const focusTagBtns = Array.from(document.querySelectorAll(".focus-tag[data-focus-chapter]"));
+  const activateMore = (idx) => {
+    if (typeof window.__setActiveMoreChapter === "function") {
+      window.__setActiveMoreChapter(idx);
+    } else {
+      moreChapterBlocks.forEach((b, i) => b.classList.toggle("is-active", i === idx));
+    }
+  };
+
+  moreChapterBlocks.forEach((block, idx) => {
+    block.addEventListener("pointerenter", () => activateMore(idx));
+  });
+
+  focusTagBtns.forEach((btn) => {
+    const targetIdx = Number(btn.dataset.focusChapter || 0);
+    btn.addEventListener("pointerenter", () => {
+      if (!document.body.classList.contains("is-editing")) activateMore(targetIdx);
+    });
+    btn.addEventListener("click", () => {
+      if (document.body.classList.contains("is-editing")) return;
+      const alreadyActive = btn.classList.contains("is-active");
+      focusTagBtns.forEach((b) => {
+        const active = !alreadyActive && b === btn;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      activateMore(targetIdx);
+      playSound("tick");
+    });
+  });
 
   /* --------------------------------------------------------------------------
      14. Copy Email med Pulsering & Checkmark-morph
